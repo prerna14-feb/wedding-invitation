@@ -273,11 +273,11 @@ function makePetals() {
 function openInvitation() {
   if (opened) return;
   opened = true;
+  document.body.classList.add('revealed');
   scene.classList.add('open');
   hint.textContent = 'A little something, just for you…';
   tryPlayMusic();
   window.setTimeout(() => {
-    document.body.classList.add('revealed');
     invitation.classList.add('show');
     makePetals();
     window.scrollTo({ top: 0, behavior: 'smooth' });
