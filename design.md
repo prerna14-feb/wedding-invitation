@@ -107,7 +107,7 @@ Menu: **Setup sheet headers**, **Generate invite codes (empty rows)**, **Generat
 
 ## 9. `config.json` (ceremony schedule and gallery)
 
-`gallery` is a list of image paths, shown in order (e.g. `["asset/photo1.jpg", "asset/photo2.jpg"]`). All other keys are one object per celebration:
+`gallery` is a list of image paths, shown in order (photos live in `asset/gallery/`, e.g. `["asset/gallery/photo1.jpg", "asset/gallery/photo2.jpg"]`). All other keys are one object per celebration:
 
 | Field | Meaning |
 |-------|---------|
@@ -146,8 +146,8 @@ The heart shows only the date, set in **`index.html`** (day/month/year).
 | `index.html` | Markup + `GAS_WEB_APP_URL`, assets |
 | `script.js` | Loads `config.json`, API, envelope |
 | `google-apps-script.gs` | Paste into Google Code.gs |
-| `asset/back_ground_image.jpeg` | Gallery photo |
-| `asset/note_backgroud.jpg` | Wish card background + gallery photo |
+| `asset/gallery/` | Gallery photos (each one also listed in `config.json`) |
+| `asset/note_backgroud.jpg` | Wish card background |
 | `asset/celebration_music.mp3` | Optional; loop on envelope open (set `WEDDING_MUSIC_URL` in `index.html`) |
 
 ---
