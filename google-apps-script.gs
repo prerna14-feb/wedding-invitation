@@ -59,7 +59,7 @@ function setupSheets() {
 function seedConfig_(sheet) {
   var defaults = {
     SITE_BASE_URL: 'https://YOUR-USERNAME.github.io/YOUR-REPO/',
-    RSVP_EDIT_CUTOFF: '2027-02-01',
+    RSVP_EDIT_CUTOFF: '2027-01-14',
     WISH_UPLOAD_CUTOFF: '2027-02-15',
     TIMEZONE: 'Asia/Kolkata',
     WISHES_DRIVE_FOLDER: 'Wedding-Wishes',
@@ -163,7 +163,7 @@ function handleInviteGet_(code) {
     rsvpStatus: rsvpStatus,
     rsvpGuestCount: rsvpGuestCount === '' ? null : Number(rsvpGuestCount),
     rsvpNote: rsvpNote,
-    rsvpLocked: isAfterCutoff_(getConfigValue_('RSVP_EDIT_CUTOFF') || '2027-02-01'),
+    rsvpLocked: isAfterCutoff_(getConfigValue_('RSVP_EDIT_CUTOFF') || '2027-01-14'),
     wishLocked: isAfterCutoff_(getConfigValue_('WISH_UPLOAD_CUTOFF') || '2027-02-15'),
     photoUploaded: String(sheet.getRange(row, COL.PHOTO_UPLOADED).getValue()).toLowerCase() === 'yes',
     noteImageUploaded: String(sheet.getRange(row, COL.NOTE_IMAGE_UPLOADED).getValue()).toLowerCase() === 'yes',
@@ -196,7 +196,7 @@ function doPost(e) {
 }
 
 function handleRsvpPost_(p) {
-  if (isAfterCutoff_(getConfigValue_('RSVP_EDIT_CUTOFF') || '2027-02-01')) {
+  if (isAfterCutoff_(getConfigValue_('RSVP_EDIT_CUTOFF') || '2027-01-14')) {
     return jsonOut_({ ok: false, error: 'rsvp_locked' });
   }
 

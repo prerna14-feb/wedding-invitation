@@ -14,13 +14,14 @@ let opened = false;
 let guestState = null;
 let wishPhotoBlob = null;
 let wishBgImage = null;
+let wishBgPromise = null;
+let inviteStatus = 'loading'; // loading | ready | blocked
+let openWhenReady = false;
 
 const ATTEND_ACCEPT = 'Joyfully accepting';
 const ATTEND_DECLINE = 'Regretfully declining';
 
-let siteCopy = {
-  rsvpEditUntil: '1 February 2027',
-};
+const RSVP_DEADLINE = '14 January 2027';
 
 async function loadSiteConfig() {
   try {
@@ -97,6 +98,7 @@ function renderGallery(photos) {
 
   track.replaceChildren(...photos.map((src, i) => {
     const img = document.createElement('img');
+    img.loading = 'lazy';
     img.src = src;
     img.alt = `Prerna and Shivam, photo ${i + 1} of ${photos.length}`;
     img.draggable = false;
@@ -147,7 +149,12 @@ async function apiPostJson(payload) {
   }
 }
 
+/** Shows why the invitation can't be opened and keeps the envelope sealed. */
 function showInviteError(message) {
+  inviteStatus = 'blocked';
+  openWhenReady = false;
+  scene?.setAttribute('aria-disabled', 'true');
+  if (hint) hint.textContent = 'This invitation opens with your personal link';
   if (!inviteError) return;
   inviteError.hidden = false;
   inviteError.textContent = message;
@@ -215,18 +222,11 @@ async function loadInvite() {
 
   if (!code) {
     showInviteError('This invitation needs your personal link. Please use the URL shared with you, or contact Prerna & Shivam.');
-    scene?.setAttribute('aria-disabled', 'true');
     return;
   }
 
   if (!apiBase()) {
-    showInviteError('Your invite code is noted. The couple will connect the response form soon — please check back.');
-    if (guestSalutation) {
-      guestSalutation.hidden = false;
-      guestSalutation.textContent = 'Welcome, friend.';
-    }
-    rsvpSection?.removeAttribute('hidden');
-    wishSection?.removeAttribute('hidden');
+    showInviteError('The invitation isn’t ready yet. Please check back soon.');
     return;
   }
 
@@ -247,6 +247,8 @@ async function loadInvite() {
     rsvpSection?.removeAttribute('hidden');
     wishSection?.removeAttribute('hidden');
     initWishCanvas();
+    inviteStatus = 'ready';
+    if (openWhenReady) openInvitation();
   } catch {
     showInviteError('We couldn’t load your invitation. Please try again on better network or contact the couple.');
   }
@@ -288,7 +290,12 @@ function makePetals() {
 }
 
 function openInvitation() {
-  if (opened) return;
+  if (opened || inviteStatus === 'blocked') return;
+  if (inviteStatus === 'loading') {
+    openWhenReady = true;
+    hint.textContent = 'Opening your invitation…';
+    return;
+  }
   opened = true;
   document.body.classList.add('revealed');
   scene.classList.add('open');
@@ -387,20 +394,24 @@ async function resizeImageFile(file, maxMb) {
   return new File([blob], 'wish.jpg', { type: 'image/jpeg' });
 }
 
-async function loadWishBackground() {
-  if (wishBgImage) return wishBgImage;
-  const url = window.WISH_CARD_BG || 'asset/note_backgroud.jpg';
-  wishBgImage = await new Promise((resolve, reject) => {
+function loadWishBackground() {
+  wishBgPromise ??= new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = url;
+    img.onload = () => {
+      wishBgImage = img;
+      resolve(img);
+    };
+    img.onerror = () => {
+      wishBgPromise = null; // allow a retry
+      reject(new Error('wish_background'));
+    };
+    img.src = window.WISH_CARD_BG || 'asset/note_backgroud.png';
   });
-  return wishBgImage;
+  return wishBgPromise;
 }
 
-async function drawWishCardPreview() {
+/** Black text over a faded, watermark-style picture, signed with the guest's name. */
+function drawWishCard() {
   const canvas = document.getElementById('wishCanvas');
   const text = document.getElementById('wishNoteText')?.value?.trim() || '';
   if (!canvas) return;
@@ -408,39 +419,46 @@ async function drawWishCardPreview() {
   const w = canvas.width;
   const h = canvas.height;
 
-  try {
-    const bg = await loadWishBackground();
-    ctx.drawImage(bg, 0, 0, w, h);
-  } catch {
-    ctx.fillStyle = '#f9e9e8';
-    ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#fffaf2';
+  ctx.fillRect(0, 0, w, h);
+  if (wishBgImage) {
+    ctx.globalAlpha = 0.3;
+    ctx.drawImage(wishBgImage, 0, 0, w, h);
+    ctx.globalAlpha = 1;
   }
 
-  // Light panel below the faces keeps the black text readable.
-  const panel = { x: 50, y: h * 0.63, w: w - 100, h: h * 0.33 };
-  ctx.fillStyle = 'rgba(255, 250, 242, 0.86)';
-  ctx.fillRect(panel.x, panel.y, panel.w, panel.h);
-  ctx.strokeStyle = '#c79a5b';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(panel.x + 10, panel.y + 10, panel.w - 20, panel.h - 20);
+  const maxWidth = w - 180;
+  const maxHeight = h - 240;
+  const signature = guestState?.guestName ? `- ${guestState.guestName}` : '';
+  const font = (size) => `600 ${size}px "Cormorant Garamond", Georgia, serif`;
 
-  ctx.fillStyle = '#000';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  // Use the largest text size that fits the panel.
-  const maxTextHeight = panel.h - 60;
-  let size = 54;
+  // Use the largest text size that fits the card.
+  let size = 72;
   let lines;
   do {
     size -= 2;
-    ctx.font = `600 ${size}px "Cormorant Garamond", Georgia, serif`;
-    lines = wrapCanvasLines(ctx, text || 'Your wish…', panel.w - 90);
-  } while (lines.length * size * 1.15 > maxTextHeight && size > 20);
+    ctx.font = font(size);
+    lines = wrapCanvasLines(ctx, text || 'Your wish…', maxWidth);
+  } while ((lines.length + 1.5) * size * 1.2 > maxHeight && size > 20);
 
-  const lineHeight = size * 1.15;
-  const firstY = panel.y + panel.h / 2 - ((lines.length - 1) * lineHeight) / 2;
+  const lineHeight = size * 1.2;
+  const firstY = h / 2 - ((lines.length + 0.5) * lineHeight) / 2;
+  ctx.fillStyle = '#000';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
   lines.forEach((line, i) => ctx.fillText(line, w / 2, firstY + i * lineHeight));
+
+  ctx.textAlign = 'right';
+  ctx.fillText(signature, w - 90, firstY + (lines.length + 0.5) * lineHeight, maxWidth);
+}
+
+async function drawWishCardWithBackground() {
+  try {
+    await loadWishBackground();
+  } catch {
+    /* plain card if the picture can't load */
+  }
+  drawWishCard();
 }
 
 function wrapCanvasLines(ctx, text, maxWidth) {
@@ -470,9 +488,16 @@ function wrapCanvasLines(ctx, text, maxWidth) {
 function initWishCanvas() {
   const textarea = document.getElementById('wishNoteText');
   if (!textarea) return;
-  const rerender = () => drawWishCardPreview();
-  textarea.addEventListener('input', rerender);
-  rerender();
+  textarea.addEventListener('input', drawWishCard);
+  drawWishCard();
+
+  // The picture is large, so fetch it only when the guest gets near this section.
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    drawWishCardWithBackground();
+  }, { rootMargin: '200px' });
+  observer.observe(wishSection);
 }
 
 async function fileToBase64Payload(file) {
@@ -516,7 +541,7 @@ function bindRsvpForm() {
       rsvpStatus.textContent = 'Thank you! Your RSVP has been saved.';
       guestState.rsvpStatus = data.get('attendance') === ATTEND_ACCEPT ? 'Accepted' : 'Declined';
     } else if (result.error === 'rsvp_locked') {
-      rsvpStatus.textContent = `RSVP changes are closed after ${siteCopy.rsvpEditUntil}.`;
+      rsvpStatus.textContent = `RSVPs closed on ${RSVP_DEADLINE}.`;
       setRsvpLocked(true);
     } else {
       rsvpStatus.textContent = 'We could not save your RSVP. Please try again.';
@@ -605,7 +630,7 @@ function bindWishNote() {
     }
     submit.disabled = true;
     status.textContent = 'Sending…';
-    await drawWishCardPreview();
+    await drawWishCardWithBackground();
     try {
       const canvas = document.getElementById('wishCanvas');
       const { base64, mime } = await canvasToBase64Payload(canvas);

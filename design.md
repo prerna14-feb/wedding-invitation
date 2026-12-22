@@ -35,7 +35,7 @@ Guest accounts, public gallery, chat, payments/UPI, `GiftRequired` on site, in-s
 | GiftRequired | Sheet only; filter `GiftRequired = Yes` and `RSVP = Accepted` (exact `Yes`). |
 | RSVP vs wish | Separate; wish optional without RSVP. |
 | Party size | **Not on the guest UI.** You set **GuestNumber** per row in the sheet (1–6); accept RSVP uses that value for **RSVPGuestCount**. |
-| RSVP edits | Until **1 Feb 2027** (IST); cutoff date = **last open day** (lock starts next calendar day). |
+| RSVP deadline | **14 Jan 2027** (IST); cutoff date = **last open day** (lock starts next calendar day). |
 | Wish uploads | Until **15 Feb 2027** (IST). |
 | Uploads | 1 photo + 1 note per code; client ≤10 MB; server rejects decode **> 8 MB**. |
 | API POST | JSON body with `action`; client uses **`Content-Type: text/plain;charset=utf-8`** (not `application/json` preflight). |
@@ -74,7 +74,7 @@ flowchart LR
 
 Envelope → open (music if configured) → **Dear {name}** → schedule from `config.json` → **accept / decline** RSVP → optional wish.
 
-Edge cases: no code (error, seal discouraged); bad code; empty API URL (forms show but save fails); locked RSVP/wish from API flags.
+Edge cases: no code, bad code, empty API URL or failed lookup (error shown, envelope stays sealed); locked RSVP/wish from API flags.
 
 ---
 
@@ -147,7 +147,7 @@ The heart shows only the date, set in **`index.html`** (day/month/year).
 | `script.js` | Loads `config.json`, API, envelope |
 | `google-apps-script.gs` | Paste into Google Code.gs |
 | `asset/gallery/` | Gallery photos (each one also listed in `config.json`) |
-| `asset/note_backgroud.jpg` | Wish card background |
+| `asset/note_backgroud.png` | Faded wish card background |
 | `asset/celebration_music.mp3` | Optional; loop on envelope open (set `WEDDING_MUSIC_URL` in `index.html`) |
 
 ---
