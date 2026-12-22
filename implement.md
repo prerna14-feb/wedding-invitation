@@ -25,6 +25,8 @@ Product: [design.md](design.md). Use **GitHub Codespaces** to commit and push.
    | `WISH_UPLOAD_CUTOFF` | `2027-02-15` |
    | `TIMEZONE` | `Asia/Kolkata` |
    | `WISHES_DRIVE_FOLDER` | `Wedding-Wishes` |
+   | `EVENT_2_VENUE` | Shaadi venue name (`EVENT_1_VENUE` for Mehandi & Haldi) |
+   | `EVENT_2_MAP_URL` | Google Maps link (`EVENT_1_MAP_URL` likewise) |
 
 7. **Deploy → New deployment → Web app**  
    - Execute as **Me**  
@@ -40,7 +42,7 @@ Product: [design.md](design.md). Use **GitHub Codespaces** to commit and push.
 
 ## 2. Front-end (this repo)
 
-1. Edit **`config.json`** — `event_1`, `event_2`, … (title, date, venue, `mapUrl` only).
+1. Edit **`config.json`** — `event_1`, `event_2`, … (title and date only). Venues and map links go on the Sheet **Config** tab.
 2. In **`index.html`**, set:
 
    ```html
@@ -72,7 +74,7 @@ Set `SITE_BASE_URL` on the sheet, then **Wedding invites → Generate custom lin
 
 ## Go-live checklist
 
-- [ ] Venues and dates in **`config.json`** (including map links)  
+- [ ] Dates in **`config.json`**; venues and map links on the Sheet **Config** tab  
 - [ ] `GAS_WEB_APP_URL` set in `index.html`  
 - [ ] Web App **Anyone**; incognito GET + **POST** RSVP from Pages URL  
 - [ ] Config cutoffs **plain text** `YYYY-MM-DD`  

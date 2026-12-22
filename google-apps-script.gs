@@ -63,6 +63,11 @@ function seedConfig_(sheet) {
     WISH_UPLOAD_CUTOFF: '2027-02-15',
     TIMEZONE: 'Asia/Kolkata',
     WISHES_DRIVE_FOLDER: 'Wedding-Wishes',
+    // Fill these in on the sheet, not here: this file is public.
+    EVENT_1_VENUE: '',
+    EVENT_1_MAP_URL: '',
+    EVENT_2_VENUE: '',
+    EVENT_2_MAP_URL: '',
   };
   var data = sheet.getDataRange().getValues();
   var keys = {};
@@ -167,7 +172,25 @@ function handleInviteGet_(code) {
     wishLocked: isAfterCutoff_(getConfigValue_('WISH_UPLOAD_CUTOFF') || '2027-02-15'),
     photoUploaded: String(sheet.getRange(row, COL.PHOTO_UPLOADED).getValue()).toLowerCase() === 'yes',
     noteImageUploaded: String(sheet.getRange(row, COL.NOTE_IMAGE_UPLOADED).getValue()).toLowerCase() === 'yes',
+    venues: getVenues_(),
   });
+}
+
+/** Config keys EVENT_<n>_VENUE / EVENT_<n>_MAP_URL -> { event_<n>: { venue, mapUrl } } */
+function getVenues_() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG_SHEET);
+  var venues = {};
+  if (!sheet) return venues;
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    var match = String(data[i][0]).trim().match(/^EVENT_(\d+)_(VENUE|MAP_URL)$/);
+    var value = String(data[i][1]).trim();
+    if (!match || !value) continue;
+    var id = 'event_' + match[1];
+    if (!venues[id]) venues[id] = {};
+    venues[id][match[2] === 'VENUE' ? 'venue' : 'mapUrl'] = value;
+  }
+  return venues;
 }
 
 function doPost(e) {

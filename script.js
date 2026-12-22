@@ -43,7 +43,11 @@ function listEventIds(config) {
 
 function applySiteConfig(config) {
   renderGallery(config.gallery);
+  renderEvents(config);
+}
 
+/** Titles and dates come from config.json; venues come from the API after a valid code. */
+function renderEvents(config, venues = {}) {
   const list = document.getElementById('eventsList');
   const order = listEventIds(config);
   if (list && order.length) {
@@ -67,14 +71,15 @@ function applySiteConfig(config) {
         card.appendChild(dateEl);
       }
 
-      if (ev.venue) {
+      const place = venues[id] || {};
+      if (place.venue) {
         const venueEl = document.createElement('p');
         venueEl.className = 'event-venue';
-        venueEl.textContent = ev.venue;
+        venueEl.textContent = place.venue;
         card.appendChild(venueEl);
       }
 
-      const mapUrl = (ev.mapUrl || '').trim();
+      const mapUrl = (place.mapUrl || '').trim();
       if (mapUrl) {
         const link = document.createElement('a');
         link.className = 'event-map-link';
@@ -241,6 +246,7 @@ async function loadInvite() {
       guestSalutation.hidden = false;
       guestSalutation.textContent = `Dear ${data.guestName},`;
     }
+    renderEvents(window.SITE_CONFIG || {}, data.venues);
     prefillRsvp(data);
     setRsvpLocked(data.rsvpLocked);
     setWishLocked(data.wishLocked);
@@ -405,7 +411,7 @@ function loadWishBackground() {
       wishBgPromise = null; // allow a retry
       reject(new Error('wish_background'));
     };
-    img.src = window.WISH_CARD_BG || 'asset/note_backgroud.png';
+    img.src = window.WISH_CARD_BG || 'asset/gallery/note_backgroud.jpg';
   });
   return wishBgPromise;
 }

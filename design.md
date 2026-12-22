@@ -14,7 +14,7 @@ Everything after §3 is architecture, sheet/API detail, and how to edit the site
 |------|--------|
 | Personal invitation | One URL per guest: `?code=PS-xxxx` only. **Name** loads from the **sheet** after lookup — not from the URL. |
 | RSVP | **Accept or decline only** on the site — no guest-count control. **GuestNumber** on the sheet is set by you; on accept the script saves that as **RSVPGuestCount**. |
-| Events | Mehendi/Haldi, Shaadi, etc. — editable in **`config.json`** (dates, venues, map links). |
+| Events | Mehendi/Haldi, Shaadi, etc. — titles and dates in **`config.json`**; venues and map links in the Sheet **Config** tab, sent only for a valid code. |
 | Atmosphere | Swipeable photo gallery (`gallery` in `config.json`); music on seal open when **`asset/celebration_music.mp3`** is present and `WEDDING_MUSIC_URL` is set in `index.html`. |
 | Wishes | Photo + note card image → Drive. |
 | Privacy | No guest login; couple admin = Sheet + Drive. |
@@ -89,7 +89,7 @@ Edge cases: no code, bad code, empty API URL or failed lookup (error shown, enve
 | `upload_photo` | POST | base64 image |
 | `upload_note_image` | POST | base64 card |
 
-Invite JSON: `guestName`, `guestNumber`, `rsvpStatus`, `rsvpGuestCount`, `rsvpNote`, `rsvpLocked`, `wishLocked`, `photoUploaded`, `noteImageUploaded`. Never `giftRequired`.
+Invite JSON: `venues`, `guestName`, `guestNumber`, `rsvpStatus`, `rsvpGuestCount`, `rsvpNote`, `rsvpLocked`, `wishLocked`, `photoUploaded`, `noteImageUploaded`. Never `giftRequired`.
 
 Attendance POST values: **`Joyfully accepting`** / **`Regretfully declining`**. Guest list stores **Accepted** / **Declined**; **RSVPs** audit tab stores the long phrases.
 
@@ -113,22 +113,18 @@ Menu: **Setup sheet headers**, **Generate invite codes (empty rows)**, **Generat
 |-------|---------|
 | `title` | e.g. Mehandi & Haldi, Shaadi |
 | `date` | Free text shown to guests |
-| `venue` | Venue name |
-| `mapUrl` | Google Maps link; leave `""` to hide the link |
+
+Venues and map links are **not** in this file (it is public). Set `EVENT_1_VENUE`, `EVENT_1_MAP_URL`, `EVENT_2_VENUE`, … on the Sheet **Config** tab; numbers match `event_1`, `event_2`.
 
 ```json
 {
   "event_1": {
     "title": "Mehandi & Haldi",
-    "date": "…",
-    "venue": "…",
-    "mapUrl": ""
+    "date": "…"
   },
   "event_2": {
     "title": "Shaadi",
-    "date": "14 February 2027",
-    "venue": "…",
-    "mapUrl": ""
+    "date": "14 February 2027"
   }
 }
 ```
@@ -147,7 +143,7 @@ The heart shows only the date, set in **`index.html`** (day/month/year).
 | `script.js` | Loads `config.json`, API, envelope |
 | `google-apps-script.gs` | Paste into Google Code.gs |
 | `asset/gallery/` | Gallery photos (each one also listed in `config.json`) |
-| `asset/note_backgroud.png` | Faded wish card background |
+| `asset/gallery/note_backgroud.jpg` | Also the faded wish card background |
 | `asset/celebration_music.mp3` | Optional; loop on envelope open (set `WEDDING_MUSIC_URL` in `index.html`) |
 
 ---
