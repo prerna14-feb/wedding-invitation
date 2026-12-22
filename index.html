@@ -12,9 +12,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="couple-bg" id="coupleBg" aria-hidden="true"></div>
   <div class="ambient-glow"></div>
-  <audio id="weddingAudio" loop preload="none" aria-label="Celebration music"></audio>
+  <audio id="weddingAudio" loop preload="auto" aria-label="Celebration music"></audio>
   <button type="button" class="music-toggle" id="musicToggle" hidden aria-label="Toggle music">Music</button>
 
   <main class="stage">
@@ -42,6 +41,7 @@
     <section class="invitation" id="invitation" aria-live="polite">
       <div class="petal-field" id="petalField" aria-hidden="true"></div>
       <div class="invite-inner">
+        <p class="guest-salutation" id="guestSalutation" hidden></p>
         <div class="eyebrow">Together with their families</div>
         <div class="names">Prerna <span>&</span> Shivam</div>
         <div class="rule"><b>✦</b></div>
@@ -50,23 +50,28 @@
         <div class="heart-frame" aria-label="A heart-shaped floral frame">
           <div class="heart-shape">
             <div class="heart-content">
-              <div class="save-date">SAVE THE DATE</div>
               <div class="date-day" id="saveDateDay">14</div>
               <div class="date-month" id="saveDateMonth">FEBRUARY</div>
               <div class="date-year" id="saveDateYear">2027</div>
-              <div class="heart-divider">❦</div>
-              <div class="venue-label" id="saveDateVenueLabel">THE CELEBRATION</div>
-              <div class="venue" id="saveDateVenue">—</div>
             </div>
           </div>
         </div>
 
         <div class="events-list" id="eventsList" aria-label="Celebration schedule"></div>
 
+        <section class="gallery-section" id="gallerySection" aria-labelledby="galleryHeading" hidden>
+          <h2 id="galleryHeading">Our moments</h2>
+          <div class="gallery-track" id="galleryTrack" tabindex="0" role="region" aria-label="Photo gallery, scroll sideways"></div>
+          <div class="gallery-nav" id="galleryNav">
+            <button type="button" id="galleryPrev" aria-label="Previous photo">&#8249;</button>
+            <span>Swipe for more</span>
+            <button type="button" id="galleryNext" aria-label="Next photo">&#8250;</button>
+          </div>
+        </section>
+
         <p class="closing">With love, we look forward to celebrating<br>this beautiful beginning with you.</p>
         <div class="signature">Prerna & Shivam</div>
         <div class="bottom-flourish">✧ &nbsp; ✦ &nbsp; ✧</div>
-        <p class="guest-salutation" id="guestSalutation" hidden></p>
 
         <section class="rsvp-section" id="rsvpSection" aria-labelledby="rsvpHeading" hidden>
           <div class="rsvp-ornament">✦ &nbsp; ❧ &nbsp; ✦</div>
@@ -128,7 +133,7 @@
             <label for="wishNoteText" class="sr-only">Your wish</label>
             <textarea id="wishNoteText" rows="4" maxlength="280" placeholder="A few heartfelt lines for Prerna &amp; Shivam"></textarea>
             <div class="wish-card-preview" id="wishCardPreview" aria-hidden="true">
-              <canvas id="wishCanvas" width="540" height="675"></canvas>
+              <canvas id="wishCanvas" width="1080" height="1080"></canvas>
             </div>
             <button type="button" class="submit-rsvp wish-submit" id="submitWishNote">Send wish card</button>
             <p class="rsvp-status" id="wishNoteStatus" role="status" aria-live="polite"></p>
@@ -143,9 +148,8 @@
   </main>
   <script>
     window.GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzEKmkRGYO2ACkGfI-Gzirr_i18-D6T1w3Pj6SjBuG2LL1biKxGbjxmIqqXa3A7USWX/exec";
-    window.WISH_CARD_BG = "assets/back_ground_image.jpeg";
-    /** Add file as assets/celebration_music.mp3 (or .ogg), then set URL below. */
-    window.WEDDING_MUSIC_URL = "assets/celebration_music.mp3";
+    window.WISH_CARD_BG = "asset/note_backgroud.jpg";
+    window.WEDDING_MUSIC_URL = "asset/celebration_music.mp3";
     window.MAX_UPLOAD_MB = 10;
   </script>
   <script src="script.js" defer></script>

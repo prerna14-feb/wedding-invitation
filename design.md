@@ -15,7 +15,7 @@ Everything after §3 is architecture, sheet/API detail, and how to edit the site
 | Personal invitation | One URL per guest: `?code=PS-xxxx` only. **Name** loads from the **sheet** after lookup — not from the URL. |
 | RSVP | **Accept or decline only** on the site — no guest-count control. **GuestNumber** on the sheet is set by you; on accept the script saves that as **RSVPGuestCount**. |
 | Events | Mehendi/Haldi, Shaadi, etc. — editable in **`config.json`** (dates, venues, map links). |
-| Atmosphere | Blurred couple photo (`assets/back_ground_image.jpeg`); music on seal open when **`assets/celebration_music.mp3`** is present and `WEDDING_MUSIC_URL` is set in `index.html`. |
+| Atmosphere | Swipeable photo gallery (`gallery` in `config.json`); music on seal open when **`asset/celebration_music.mp3`** is present and `WEDDING_MUSIC_URL` is set in `index.html`. |
 | Wishes | Photo + note card image → Drive. |
 | Privacy | No guest login; couple admin = Sheet + Drive. |
 
@@ -64,7 +64,7 @@ flowchart LR
 
 | Layer | Files |
 |-------|--------|
-| Static site | `index.html`, `style.css`, `script.js`, `config.json`, `assets/` |
+| Static site | `index.html`, `style.css`, `script.js`, `config.json`, `asset/` |
 | Secrets / API | `GAS_WEB_APP_URL` in `index.html` only |
 | Backend | `google-apps-script.gs` bound to spreadsheet |
 
@@ -105,9 +105,9 @@ Menu: **Setup sheet headers**, **Generate invite codes (empty rows)**, **Generat
 
 ---
 
-## 9. `config.json` (ceremony schedule only)
+## 9. `config.json` (ceremony schedule and gallery)
 
-One object per celebration — **no other keys** in this file:
+`gallery` is a list of image paths, shown in order (e.g. `["asset/photo1.jpg", "asset/photo2.jpg"]`). All other keys are one object per celebration:
 
 | Field | Meaning |
 |-------|---------|
@@ -134,7 +134,7 @@ One object per celebration — **no other keys** in this file:
 ```
 
 Add `event_3`, `event_4`, … the same way; they appear in numeric order.  
-The heart “save the date” block stays in **`index.html`** (day/month/year). **`event_2.venue`** also fills the venue line under the heart when set.
+The heart shows only the date, set in **`index.html`** (day/month/year).
 
 ---
 
@@ -142,12 +142,13 @@ The heart “save the date” block stays in **`index.html`** (day/month/year). 
 
 | File | Role |
 |------|------|
-| `config.json` | Ceremony schedule (events only) |
+| `config.json` | Ceremony schedule and gallery photos |
 | `index.html` | Markup + `GAS_WEB_APP_URL`, assets |
 | `script.js` | Loads `config.json`, API, envelope |
 | `google-apps-script.gs` | Paste into Google Code.gs |
-| `assets/back_ground_image.jpeg` | Blurred page background + wish card |
-| `assets/celebration_music.mp3` | Optional; loop on envelope open (set `WEDDING_MUSIC_URL` in `index.html`) |
+| `asset/back_ground_image.jpeg` | Gallery photo |
+| `asset/note_backgroud.jpg` | Wish card background + gallery photo |
+| `asset/celebration_music.mp3` | Optional; loop on envelope open (set `WEDDING_MUSIC_URL` in `index.html`) |
 
 ---
 

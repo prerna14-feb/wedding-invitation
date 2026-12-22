@@ -47,7 +47,7 @@ Product: [design.md](design.md). Use **GitHub Codespaces** to commit and push.
    window.GAS_WEB_APP_URL = "https://script.google.com/macros/s/…/exec";
    ```
 
-3. Optional music: add **`assets/celebration_music.mp3`** (or `.ogg`) and set `window.WEDDING_MUSIC_URL = "assets/celebration_music.mp3"` in `index.html`.
+3. Optional music: add **`asset/celebration_music.mp3`** (or `.ogg`) and set `window.WEDDING_MUSIC_URL = "asset/celebration_music.mp3"` in `index.html`.
 4. Commit and push the **same branch** you use for Pages (see step 3).
 
 ---

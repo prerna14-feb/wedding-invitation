@@ -10,5 +10,9 @@
     "date": "14 February 2027",
     "venue": " The Wedding-palace",
     "mapUrl": "https://maps.app.goo.gl/qFgKXvzzdDKZWQyK6"
-  }
+  },
+  "gallery": [
+    "asset/back_ground_image.jpeg",
+    "asset/note_backgroud.jpg"
+  ]
 }

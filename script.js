@@ -41,11 +41,7 @@ function listEventIds(config) {
 }
 
 function applySiteConfig(config) {
-  const shaadi = config.event_2;
-  if (shaadi?.venue) {
-    const venueEl = document.getElementById('saveDateVenue');
-    if (venueEl) venueEl.textContent = shaadi.venue;
-  }
+  renderGallery(config.gallery);
 
   const list = document.getElementById('eventsList');
   const order = listEventIds(config);
@@ -91,6 +87,27 @@ function applySiteConfig(config) {
       list.appendChild(card);
     });
   }
+}
+
+/** Photos come from the "gallery" list in config.json. */
+function renderGallery(photos) {
+  const section = document.getElementById('gallerySection');
+  const track = document.getElementById('galleryTrack');
+  if (!section || !track || !Array.isArray(photos) || !photos.length) return;
+
+  track.replaceChildren(...photos.map((src, i) => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = `Prerna and Shivam, photo ${i + 1} of ${photos.length}`;
+    img.draggable = false;
+    return img;
+  }));
+  document.getElementById('galleryNav').hidden = photos.length < 2;
+  section.hidden = false;
+
+  const move = (direction) => track.scrollBy({ left: direction * track.clientWidth * 0.86, behavior: 'smooth' });
+  document.getElementById('galleryPrev').onclick = () => move(-1);
+  document.getElementById('galleryNext').onclick = () => move(1);
 }
 
 function getInviteCode() {
@@ -244,10 +261,10 @@ function setupMusic() {
 function tryPlayMusic() {
   if (!weddingAudio?.src) return;
   musicToggle?.removeAttribute('hidden');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) return;
   weddingAudio.volume = 0.45;
-  weddingAudio.play().catch(() => {
+  weddingAudio.play().then(() => {
+    if (musicToggle) musicToggle.textContent = 'Music on';
+  }).catch(() => {
     if (musicToggle) musicToggle.textContent = 'Tap for music';
   });
 }
@@ -372,7 +389,7 @@ async function resizeImageFile(file, maxMb) {
 
 async function loadWishBackground() {
   if (wishBgImage) return wishBgImage;
-  const url = window.WISH_CARD_BG || 'assets/back_ground_image.jpeg';
+  const url = window.WISH_CARD_BG || 'asset/note_backgroud.jpg';
   wishBgImage = await new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -399,37 +416,55 @@ async function drawWishCardPreview() {
     ctx.fillRect(0, 0, w, h);
   }
 
-  ctx.fillStyle = 'rgba(49, 11, 20, 0.42)';
-  ctx.fillRect(0, 0, w, h);
+  // Light panel below the faces keeps the black text readable.
+  const panel = { x: 50, y: h * 0.63, w: w - 100, h: h * 0.33 };
+  ctx.fillStyle = 'rgba(255, 250, 242, 0.86)';
+  ctx.fillRect(panel.x, panel.y, panel.w, panel.h);
+  ctx.strokeStyle = '#c79a5b';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(panel.x + 10, panel.y + 10, panel.w - 20, panel.h - 20);
 
-  ctx.fillStyle = '#fff8f4';
+  ctx.fillStyle = '#000';
   ctx.textAlign = 'center';
-  ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('With love', w / 2, 72);
+  ctx.textBaseline = 'middle';
 
-  wrapCanvasText(ctx, text || 'Your wish…', w / 2, 140, w - 80, 32, '400 26px "Cormorant Garamond", Georgia, serif');
+  // Use the largest text size that fits the panel.
+  const maxTextHeight = panel.h - 60;
+  let size = 54;
+  let lines;
+  do {
+    size -= 2;
+    ctx.font = `600 ${size}px "Cormorant Garamond", Georgia, serif`;
+    lines = wrapCanvasLines(ctx, text || 'Your wish…', panel.w - 90);
+  } while (lines.length * size * 1.15 > maxTextHeight && size > 20);
 
-  ctx.font = 'italic 28px "Great Vibes", cursive';
-  ctx.fillStyle = '#f2d8cf';
-  ctx.fillText('Prerna & Shivam', w / 2, h - 56);
+  const lineHeight = size * 1.15;
+  const firstY = panel.y + panel.h / 2 - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((line, i) => ctx.fillText(line, w / 2, firstY + i * lineHeight));
 }
 
-function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, font) {
-  ctx.font = font;
-  const words = text.split(/\s+/);
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const lines = [];
   let line = '';
-  let drawY = y;
-  for (let n = 0; n < words.length; n++) {
-    const test = line + words[n] + ' ';
-    if (ctx.measureText(test).width > maxWidth && n > 0) {
-      ctx.fillText(line.trim(), x, drawY);
-      line = words[n] + ' ';
-      drawY += lineHeight;
-    } else {
+  text.split(/\s+/).forEach((word) => {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth) {
       line = test;
+      return;
     }
-  }
-  ctx.fillText(line.trim(), x, drawY);
+    if (line) lines.push(line);
+    line = '';
+    // Break a single word that is wider than the panel.
+    for (const char of word) {
+      if (line && ctx.measureText(line + char).width > maxWidth) {
+        lines.push(line);
+        line = '';
+      }
+      line += char;
+    }
+  });
+  if (line) lines.push(line);
+  return lines;
 }
 
 function initWishCanvas() {
@@ -597,8 +632,8 @@ function bindWishNote() {
 }
 
 (async function init() {
-  await loadSiteConfig();
   setupMusic();
+  await loadSiteConfig();
   loadInvite();
   bindRsvpForm();
   bindWishPhoto();
