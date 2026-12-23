@@ -1,4 +1,14 @@
 {
+  "bride": {
+    "name": "Prerna Jaiswal",
+    "father": "Shankar Jaiswal",
+    "mother": "Pushpa Jaiswal"
+  },
+  "groom": {
+    "name": "Shivam Kumar",
+    "father": "Binay Kr Mishra",
+    "mother": "Mina Mishra"
+  },
   "event_2": {
     "title": "Shaadi",
     "date": "14 February 2027"

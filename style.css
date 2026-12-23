@@ -120,6 +120,12 @@ body.revealed .ambient-glow { opacity: 0.55; }
 .date-day { font:72px/.9 'Cormorant Garamond',serif; }
 .date-month { font:12px 'Montserrat',sans-serif; letter-spacing:.2em; margin-top:4px; }
 .date-year { font:17px 'Cormorant Garamond',serif; letter-spacing:.18em; margin-top:2px; }
+.couple-details { width: 190px; display:flex; flex-direction:column; align-items:center; text-align:center; line-height:1.05; }
+.couple-person { width:100%; }
+.couple-role { font:600 10px 'Montserrat',sans-serif; letter-spacing:.18em; text-transform:uppercase; opacity:.88; }
+.couple-name { font:600 20px 'Cormorant Garamond',serif; margin-top:3px; white-space:nowrap; }
+.couple-parent { min-height:12px; font:600 10px 'Cormorant Garamond',serif; margin-top:3px; opacity:.92; }
+.couple-weds { font:18px 'Great Vibes',cursive; margin:5px 0 4px; }
 .events-list { margin: 22px auto 8px; max-width: 320px; text-align: center; position: relative; z-index: 2; }
 .event-card {
   margin: 0 0 14px; padding: 14px 16px; border: 1px solid rgba(199, 154, 135, 0.45);

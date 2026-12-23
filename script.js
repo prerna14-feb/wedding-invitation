@@ -48,8 +48,32 @@ function listEventIds(config) {
 }
 
 function applySiteConfig(config) {
+  applyCoupleDetails(config);
   renderGallery(config.gallery);
   renderEvents(config);
+}
+
+function setPersonDetails(prefix, person) {
+  if (!person) return;
+
+  const name = document.getElementById(`${prefix}Name`);
+  const father = document.getElementById(`${prefix}Father`);
+  const mother = document.getElementById(`${prefix}Mother`);
+  const fatherName = person.fatherName || person.father;
+  const motherName = person.motherName || person.mother;
+
+  if (name && person.name) name.textContent = person.name;
+  if (father) {
+    father.textContent = fatherName ? `Father: ${fatherName}` : '';
+  }
+  if (mother) {
+    mother.textContent = motherName ? `Mother: ${motherName}` : '';
+  }
+}
+
+function applyCoupleDetails(config) {
+  setPersonDetails('bride', config.bride);
+  setPersonDetails('groom', config.groom);
 }
 
 const EVENT_ICONS = {
