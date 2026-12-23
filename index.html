@@ -9,7 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <!-- Link preview (WhatsApp etc.). No og:url: it could drop the guest's ?code= from the link. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Prerna &amp; Shivam — Wedding Invitation">
+  <meta property="og:description" content="A little love note, sealed just for you">
+  <meta property="og:image" content="https://prerna14-feb.github.io/wedding-invitation/asset/link_preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A wine-red envelope with a gold P &amp; S seal">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Raise ?v= here and on script.js whenever either file changes. -->
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div class="ambient-glow"></div>
@@ -152,6 +163,6 @@
     window.WEDDING_MUSIC_URL = "asset/celebration_music.mp3";
     window.MAX_UPLOAD_MB = 10;
   </script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=2" defer></script>
 </body>
 </html>
