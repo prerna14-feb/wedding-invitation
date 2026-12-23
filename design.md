@@ -37,7 +37,7 @@ Guest accounts, public gallery, chat, payments/UPI, `GiftRequired` on site, in-s
 | Party size | **Not on the guest UI.** You set **GuestNumber** per row in the sheet (1–6); accept RSVP uses that value for **RSVPGuestCount**. |
 | RSVP deadline | **14 Jan 2027** (IST); cutoff date = **last open day** (lock starts next calendar day). |
 | Wish uploads | Until **15 Feb 2027** (IST). |
-| Uploads | 1 photo + 1 note per code; client shrinks photos over 5 MB; server rejects decode **> 8 MB**. |
+| Uploads | Up to **`GUEST_PHOTO_LIMIT`** photos (Config tab, default 10) + **1 note card** per code; **PhotoUploaded** column = count sent; client shrinks photos over 5 MB; server rejects decode **> 8 MB**. |
 | API POST | JSON body with `action`; client uses **`Content-Type: text/plain;charset=utf-8`** (not `application/json` preflight). |
 | Cutoff cells (Sheet) | **Plain text** `YYYY-MM-DD` — formatted date cells break locks. |
 
@@ -89,7 +89,7 @@ Edge cases: no code, bad code, empty API URL or failed lookup (error shown, enve
 | `upload_photo` | POST | base64 image |
 | `upload_note_image` | POST | base64 card |
 
-Invite JSON: `venues`, `guestName`, `guestNumber`, `rsvpStatus`, `rsvpGuestCount`, `rsvpNote`, `rsvpLocked`, `wishLocked`, `photoUploaded`, `noteImageUploaded`. Never `giftRequired`.
+Invite JSON: `venues`, `guestName`, `guestNumber`, `rsvpStatus`, `rsvpGuestCount`, `rsvpNote`, `rsvpLocked`, `wishLocked`, `photoCount`, `photoLimit`, `photoUploaded`, `noteImageUploaded`. Never `giftRequired`.
 
 Attendance POST values: **`Joyfully accepting`** / **`Regretfully declining`**. Guest list stores **Accepted** / **Declined**; **RSVPs** audit tab stores the long phrases.
 
@@ -99,7 +99,7 @@ Attendance POST values: **`Joyfully accepting`** / **`Regretfully declining`**. 
 
 **Guest list** columns A–L (positional — do not insert columns): InviteCode … DriveFolderId.
 
-**Config:** `SITE_BASE_URL`, `RSVP_EDIT_CUTOFF`, `WISH_UPLOAD_CUTOFF`, `TIMEZONE`, `WISHES_DRIVE_FOLDER`.
+**Config:** `SITE_BASE_URL`, `RSVP_EDIT_CUTOFF`, `WISH_UPLOAD_CUTOFF`, `TIMEZONE`, `WISHES_DRIVE_FOLDER`, `GUEST_PHOTO_LIMIT`.
 
 Menu: **Setup sheet headers**, **Generate invite codes (empty rows)**, **Generate custom links**.
 

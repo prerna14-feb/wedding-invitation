@@ -23,6 +23,7 @@ Product: [design.md](design.md). Use **GitHub Codespaces** to commit and push.
    | `SITE_BASE_URL` | `https://shivam0376.github.io/custom-invite/` |
    | `RSVP_EDIT_CUTOFF` | `2027-01-14` (last day guests can RSVP) |
    | `WISH_UPLOAD_CUTOFF` | `2027-02-15` |
+   | `GUEST_PHOTO_LIMIT` | `10` (max photos per guest; plain number, 1–50) |
    | `TIMEZONE` | `Asia/Kolkata` |
    | `WISHES_DRIVE_FOLDER` | `Wedding-Wishes` |
    | `EVENT_2_VENUE` | Shaadi venue name (`EVENT_1_VENUE` for Mehandi & Haldi) |

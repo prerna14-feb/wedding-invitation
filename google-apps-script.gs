@@ -63,6 +63,7 @@ function seedConfig_(sheet) {
     WISH_UPLOAD_CUTOFF: '2027-02-15',
     TIMEZONE: 'Asia/Kolkata',
     WISHES_DRIVE_FOLDER: 'Wedding-Wishes',
+    GUEST_PHOTO_LIMIT: '10',
     // Fill these in on the sheet, not here: this file is public.
     EVENT_1_VENUE: '',
     EVENT_1_MAP_URL: '',
@@ -89,7 +90,7 @@ function ensureGuestList_(ss) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow([
       'InviteCode', 'GuestName', 'GuestNumber', 'GiftRequired', 'CustomLink', 'RSVP',
-      'RSVPAt', 'RSVPGuestCount', 'RSVPNote', 'PhotoUploaded', 'NoteImageUploaded', 'DriveFolderId',
+      'RSVPAt', 'RSVPGuestCount', 'RSVPNote', 'PhotoUploaded', 'NoteImageUploaded', 'DriveFolderId', // PhotoUploaded = photos sent (count)
     ]);
     sheet.setFrozenRows(1);
   }
@@ -118,6 +119,14 @@ function getConfigValue_(key) {
 
 function getTimezone_() {
   return getConfigValue_('TIMEZONE') || 'Asia/Kolkata';
+}
+
+/** Config tab: GUEST_PHOTO_LIMIT (plain number, default 10, max 50). */
+function getMaxGuestPhotos_() {
+  var n = Number(getConfigValue_('GUEST_PHOTO_LIMIT') || '10');
+  if (!Number.isFinite(n) || n < 1) return 10;
+  if (n > 50) return 50;
+  return Math.floor(n);
 }
 
 function todayInZone_() {
@@ -170,7 +179,9 @@ function handleInviteGet_(code) {
     rsvpNote: rsvpNote,
     rsvpLocked: isAfterCutoff_(getConfigValue_('RSVP_EDIT_CUTOFF') || '2027-01-14'),
     wishLocked: isAfterCutoff_(getConfigValue_('WISH_UPLOAD_CUTOFF') || '2027-02-15'),
-    photoUploaded: String(sheet.getRange(row, COL.PHOTO_UPLOADED).getValue()).toLowerCase() === 'yes',
+    photoCount: readPhotoCount_(sheet, row),
+    photoLimit: getMaxGuestPhotos_(),
+    photoUploaded: readPhotoCount_(sheet, row) > 0,
     noteImageUploaded: String(sheet.getRange(row, COL.NOTE_IMAGE_UPLOADED).getValue()).toLowerCase() === 'yes',
     venues: getVenues_(),
   });
@@ -210,7 +221,7 @@ function doPost(e) {
 
     var action = String(payload.action || '').trim();
     if (action === 'rsvp') return handleRsvpPost_(payload);
-    if (action === 'upload_photo') return handleUploadPost_(payload, 'guest_photo', COL.PHOTO_UPLOADED, '_guest_photo.jpg');
+    if (action === 'upload_photo') return handleGuestPhotoPost_(payload);
     if (action === 'upload_note_image') return handleUploadPost_(payload, 'note_image', COL.NOTE_IMAGE_UPLOADED, '_note.jpg');
     return jsonOut_({ ok: false, error: 'unknown_action' });
   } finally {
@@ -264,6 +275,62 @@ function appendRsvpAudit_(code, name, attendance, guestCount, message, when) {
     ]);
   }
   sheet.appendRow([when, code, name, attendance, guestCount, message]);
+}
+
+/** Column PhotoUploaded: photo count (legacy "Yes" counts as 1). */
+function readPhotoCount_(sheet, row) {
+  var raw = sheet.getRange(row, COL.PHOTO_UPLOADED).getValue();
+  if (raw === '' || raw === null) return 0;
+  if (String(raw).trim().toLowerCase() === 'yes') return 1;
+  var n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.floor(n);
+}
+
+function guestPhotoFileName_(index, stamp) {
+  var n = index < 10 ? '0' + index : String(index);
+  return stamp + '_guest_photo_' + n + '.jpg';
+}
+
+function handleGuestPhotoPost_(p) {
+  if (isAfterCutoff_(getConfigValue_('WISH_UPLOAD_CUTOFF') || '2027-02-15')) {
+    return jsonOut_({ ok: false, error: 'wish_locked' });
+  }
+
+  var code = String(p.inviteCode || '').trim();
+  var b64 = String(p.imageBase64 || '').trim();
+  var mime = String(p.mimeType || 'image/jpeg').trim();
+  if (!code || !b64) return jsonOut_({ ok: false, error: 'missing_data' });
+
+  var rowInfo = findGuestByCode_(code);
+  if (!rowInfo) return jsonOut_({ ok: false, error: 'invalid_code' });
+
+  var limit = getMaxGuestPhotos_();
+  var count = readPhotoCount_(rowInfo.sheet, rowInfo.row);
+  if (count >= limit) {
+    return jsonOut_({ ok: false, error: 'photo_limit', photoCount: count, photoLimit: limit });
+  }
+
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(b64);
+  } catch (e) {
+    return jsonOut_({ ok: false, error: 'bad_image' });
+  }
+  if (bytes.length > 8 * 1024 * 1024) return jsonOut_({ ok: false, error: 'file_too_large' });
+
+  var guestName = String(rowInfo.sheet.getRange(rowInfo.row, COL.GUEST_NAME).getValue()).trim();
+  var folder = getOrCreateGuestFolder_(rowInfo.sheet, rowInfo.row, code, guestName);
+  var stamp = Utilities.formatDate(new Date(), getTimezone_(), 'yyyy-MM-dd_HHmmss');
+  var next = count + 1;
+  var fileName = guestPhotoFileName_(next, stamp);
+  var blob = Utilities.newBlob(bytes, mime, fileName);
+  var file = folder.createFile(blob);
+
+  rowInfo.sheet.getRange(rowInfo.row, COL.PHOTO_UPLOADED).setValue(next);
+  appendUploadAudit_(code, guestName, 'guest_photo', file.getId(), fileName, bytes.length);
+
+  return jsonOut_({ ok: true, photoCount: next, photoLimit: limit });
 }
 
 function handleUploadPost_(p, type, flagCol, nameSuffix) {

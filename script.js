@@ -20,6 +20,12 @@ let openWhenReady = false;
 
 const ATTEND_ACCEPT = 'Joyfully accepting';
 const ATTEND_DECLINE = 'Regretfully declining';
+const DEFAULT_PHOTO_LIMIT = 10;
+
+function photoLimit() {
+  const n = Number(guestState?.photoLimit);
+  return Number.isInteger(n) && n >= 1 ? n : DEFAULT_PHOTO_LIMIT;
+}
 
 const RSVP_DEADLINE = '14 January 2027';
 
@@ -211,27 +217,69 @@ function setRsvpLocked(locked) {
   }
 }
 
+function photoCountFromInvite(data) {
+  if (Number.isInteger(data.photoCount)) {
+    const cap = Number.isInteger(data.photoLimit) && data.photoLimit >= 1 ? data.photoLimit : DEFAULT_PHOTO_LIMIT;
+    return Math.min(cap, Math.max(0, data.photoCount));
+  }
+  return data.photoUploaded ? 1 : 0;
+}
+
+/** Disables photo picks at 10/10 or when wishes are locked; note card is separate. */
+function updateWishPhotoLimitUI() {
+  const count = guestState?.photoCount ?? 0;
+  const wishLocked = !!guestState?.wishLocked;
+  const limit = photoLimit();
+  const atMax = !wishLocked && count >= limit;
+
+  const countEl = document.getElementById('wishPhotoCount');
+  const maxNote = document.getElementById('wishPhotoMaxNote');
+  const submit = document.getElementById('submitWishPhoto');
+  const photoIds = ['wishCameraInput', 'wishGalleryInput', 'clearWishPhoto'];
+
+  if (countEl) {
+    countEl.hidden = wishLocked;
+    countEl.textContent = count
+      ? `${count} of ${limit} photo${count === 1 ? '' : 's'} sent`
+      : `You can send up to ${limit} photos.`;
+  }
+  if (maxNote) {
+    maxNote.textContent = `You’ve reached the maximum of ${limit} photos. Thank you!`;
+    maxNote.toggleAttribute('hidden', !atMax);
+  }
+
+  const blockPhoto = wishLocked || atMax;
+  photoIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = blockPhoto;
+  });
+  document.querySelectorAll('.wish-photo-actions .wish-btn').forEach((label) => {
+    label.classList.toggle('disabled', blockPhoto);
+  });
+  if (submit) {
+    submit.disabled = blockPhoto;
+    submit.textContent = atMax ? 'Photo limit reached' : 'Send photo';
+  }
+}
+
 function setWishLocked(locked) {
   if (guestState) guestState.wishLocked = locked;
   const note = document.getElementById('wishLockedNote');
-  const ids = [
-    'wishCameraInput',
-    'wishGalleryInput',
-    'submitWishPhoto',
-    'submitWishNote',
-    'wishNoteText',
-    'clearWishPhoto',
-  ];
+  const noteIds = ['submitWishNote', 'wishNoteText'];
   if (locked) {
     note?.removeAttribute('hidden');
-    ids.forEach((id) => {
+    noteIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.disabled = true;
     });
-    document.querySelectorAll('.wish-btn').forEach((l) => l.classList.add('disabled'));
   } else {
     note?.setAttribute('hidden', '');
+    noteIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = false;
+    });
   }
+  updateWishPhotoLimitUI();
 }
 
 async function loadInvite() {
@@ -256,7 +304,12 @@ async function loadInvite() {
       showInviteError('This link doesn’t look right. Please ask Prerna & Shivam for your personal invitation.');
       return;
     }
-    guestState = { ...data, inviteCode: code };
+    guestState = {
+      ...data,
+      inviteCode: code,
+      photoCount: photoCountFromInvite(data),
+      photoLimit: Number.isInteger(data.photoLimit) ? data.photoLimit : DEFAULT_PHOTO_LIMIT,
+    };
     if (guestSalutation) {
       guestSalutation.hidden = false;
       guestSalutation.textContent = `Dear ${data.guestName},`;
@@ -265,6 +318,7 @@ async function loadInvite() {
     prefillRsvp(data);
     setRsvpLocked(data.rsvpLocked);
     setWishLocked(data.wishLocked);
+    updateWishPhotoLimitUI();
     rsvpSection?.removeAttribute('hidden');
     wishSection?.removeAttribute('hidden');
     initWishCanvas();
@@ -609,6 +663,7 @@ function bindWishPhoto() {
 
   async function onPick(file) {
     if (!file) return;
+    if ((guestState?.photoCount ?? 0) >= photoLimit() || guestState?.wishLocked) return;
     try {
       wishPhotoBlob = await resizeImageFile(file, maxMb);
       thumb.src = URL.createObjectURL(wishPhotoBlob);
@@ -630,6 +685,11 @@ function bindWishPhoto() {
 
   submit?.addEventListener('click', async () => {
     if (guestState?.wishLocked) return;
+    if ((guestState?.photoCount ?? 0) >= photoLimit()) {
+      status.textContent = `You’ve reached the maximum of ${photoLimit()} photos.`;
+      updateWishPhotoLimitUI();
+      return;
+    }
     if (!wishPhotoBlob) {
       status.textContent = 'Choose or take a photo first.';
       return;
@@ -645,18 +705,32 @@ function bindWishPhoto() {
         mimeType: mime,
       });
       if (result.ok) {
-        status.textContent = 'Photo sent — thank you!';
-        guestState.photoUploaded = true;
+        guestState.photoCount = Number.isInteger(result.photoCount)
+          ? result.photoCount
+          : (guestState.photoCount ?? 0) + 1;
+        guestState.photoUploaded = guestState.photoCount > 0;
+        wishPhotoBlob = null;
+        preview.hidden = true;
+        thumb.removeAttribute('src');
+        if (Number.isInteger(result.photoLimit)) guestState.photoLimit = result.photoLimit;
+        status.textContent = `Photo sent — ${guestState.photoCount} of ${photoLimit()}. Thank you!`;
+        updateWishPhotoLimitUI();
+      } else if (result.error === 'photo_limit') {
+        status.textContent = `You’ve reached the maximum of ${photoLimit()} photos.`;
+        if (Number.isInteger(result.photoCount)) guestState.photoCount = result.photoCount;
+        if (Number.isInteger(result.photoLimit)) guestState.photoLimit = result.photoLimit;
+        updateWishPhotoLimitUI();
       } else if (result.error === 'wish_locked') {
         status.textContent = 'Wish sharing has closed.';
         setWishLocked(true);
       } else {
         status.textContent = 'Upload failed. Please try again.';
+        updateWishPhotoLimitUI();
       }
     } catch {
       status.textContent = 'Upload failed. Please try again.';
+      updateWishPhotoLimitUI();
     }
-    submit.disabled = guestState?.wishLocked;
   });
 }
 
