@@ -111,21 +111,24 @@ body.revealed .ambient-glow { opacity: 0.55; }
 .rule { color:#b78b68; font-size:17px; margin:5px auto 12px; width:120px; border-top:1px solid #d9b9a8; line-height:0; }
 .rule b { position:relative; top:-1px; background:#fff3f0; padding:0 12px; font-weight:400; }
 .invite-copy { font:18px/1.4 'Cormorant Garamond',serif; color:#7d4b52; margin:0; }
-.heart-frame { width: min(74vw,330px); height:300px; margin:18px auto 6px; position:relative; display:grid; place-items:center; }
-.heart-shape { width:178px; height:178px; position:relative; transform:rotate(-45deg); background:linear-gradient(135deg,#a30e2d,#d12b46 55%,#8c0924); box-shadow:0 7px 20px rgba(124,12,37,.22); }
-.heart-shape:before,.heart-shape:after { content:""; position:absolute; width:178px; height:178px; border-radius:50%; background:inherit; }
-.heart-shape:before { top:-89px; left:0; }
-.heart-shape:after { left:89px; top:0; }
-.heart-content { position:absolute; z-index:2; width:215px; height:215px; left:50%; top:50%; transform:translate(-50%,-50%) rotate(45deg) translateY(-36px); color:#fff7f2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-shadow:0 1px 3px rgba(80,0,15,.35); }
+.heart-frame { width: min(86vw,380px); height:330px; margin:18px auto 6px; position:relative; display:grid; place-items:center; }
+.heart-shape { width:210px; height:210px; position:relative; transform:rotate(-45deg); background:linear-gradient(135deg,#a30e2d,#d12b46 55%,#8c0924); box-shadow:0 12px 28px rgba(124,12,37,.32), 0 0 0 2px rgba(239,208,151,.72), 0 0 22px rgba(215,184,121,.18); }
+.heart-shape:before,.heart-shape:after { content:""; position:absolute; width:210px; height:210px; border-radius:50%; background:inherit; }
+.heart-shape:before { top:-105px; left:0; box-shadow:0 -2px 0 rgba(239,208,151,.72); }
+.heart-shape:after { left:105px; top:0; box-shadow:2px 0 0 rgba(239,208,151,.72); }
+.heart-content { position:absolute; z-index:2; width:260px; height:260px; left:50%; top:50%; transform:translate(-50%,-50%) rotate(45deg) translateY(-50px); color:#fff7f2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-shadow:0 2px 5px rgba(80,0,15,.45); }
 .date-day { font:72px/.9 'Cormorant Garamond',serif; }
 .date-month { font:12px 'Montserrat',sans-serif; letter-spacing:.2em; margin-top:4px; }
 .date-year { font:17px 'Cormorant Garamond',serif; letter-spacing:.18em; margin-top:2px; }
-.couple-details { width: 190px; display:flex; flex-direction:column; align-items:center; text-align:center; line-height:1.05; }
+.couple-details { width: 238px; display:flex; flex-direction:column; align-items:center; text-align:center; line-height:1.05; }
 .couple-person { width:100%; }
-.couple-role { font:600 10px 'Montserrat',sans-serif; letter-spacing:.18em; text-transform:uppercase; opacity:.88; }
-.couple-name { font:600 20px 'Cormorant Garamond',serif; margin-top:3px; white-space:nowrap; }
-.couple-parent { min-height:12px; font:600 10px 'Cormorant Garamond',serif; margin-top:3px; opacity:.92; }
-.couple-weds { font:18px 'Great Vibes',cursive; margin:5px 0 4px; }
+.couple-role { font:600 11px 'Montserrat',sans-serif; letter-spacing:.22em; text-transform:uppercase; color:#f3dda8; }
+.couple-name { font:700 25px 'Cormorant Garamond',serif; margin-top:3px; white-space:nowrap; letter-spacing:.01em; }
+.couple-parent { min-height:12px; font:500 11px 'Cormorant Garamond',serif; margin-top:3px; opacity:.95; }
+.couple-parent:empty { display:none; }
+.couple-weds { font:23px 'Great Vibes',cursive; margin:5px 0 4px; color:#f5dda9; }
+.couple-ornament { color:#efd598; font-size:11px; letter-spacing:.08em; margin-bottom:5px; }
+.couple-ornament-bottom { margin:5px 0 0; }
 .events-list { margin: 22px auto 8px; max-width: 320px; text-align: center; position: relative; z-index: 2; }
 .event-card {
   margin: 0 0 14px; padding: 14px 16px; border: 1px solid rgba(199, 154, 135, 0.45);
@@ -189,11 +192,14 @@ body.revealed .stage { padding-top:20px; }
   .envelope-scene { width:min(78vw,340px); }
   .invitation { min-height:720px; }
   .invite-inner { padding-top:36px; }
-  .heart-frame { height:275px; }
-  .heart-shape,.heart-shape:before,.heart-shape:after { width:158px; height:158px; }
-  .heart-shape:before { top:-79px; }
-  .heart-shape:after { left:79px; }
-  .heart-content { transform:translate(-50%,-50%) rotate(45deg) translateY(-34px); }
+  .heart-frame { width:min(90vw,350px); height:310px; }
+  .heart-shape,.heart-shape:before,.heart-shape:after { width:188px; height:188px; }
+  .heart-shape:before { top:-94px; }
+  .heart-shape:after { left:94px; }
+  .heart-content { width:240px; height:240px; transform:translate(-50%,-50%) rotate(45deg) translateY(-44px); }
+  .couple-details { width:220px; }
+  .couple-name { font-size:22px; }
+  .couple-parent { font-size:10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
