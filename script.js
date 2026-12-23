@@ -165,7 +165,20 @@ function showInviteError(message) {
   inviteError.textContent = message;
 }
 
+/** Reminds the guest what they have already answered. */
+function showCurrentRsvp(status) {
+  const el = document.getElementById('rsvpCurrent');
+  if (!el) return;
+  const messages = {
+    Accepted: 'You’ve accepted — we can’t wait to see you!',
+    Declined: 'You’ve let us know you can’t make it. We’ll miss you!',
+  };
+  el.textContent = messages[status] || '';
+  el.hidden = !messages[status];
+}
+
 function prefillRsvp(data) {
+  showCurrentRsvp(data.rsvpStatus);
   const attendance = mapRsvpToAttendance(data.rsvpStatus);
   if (attendance) {
     const radio = document.querySelector(`input[name="attendance"][value="${attendance}"]`);
@@ -183,6 +196,7 @@ function rsvpGuestCountForSubmit(attendance) {
 }
 
 function setRsvpLocked(locked) {
+  if (guestState) guestState.rsvpLocked = locked;
   const form = document.getElementById('rsvpForm');
   const note = document.getElementById('rsvpLockedNote');
   const submit = document.getElementById('submitRsvp');
@@ -198,6 +212,7 @@ function setRsvpLocked(locked) {
 }
 
 function setWishLocked(locked) {
+  if (guestState) guestState.wishLocked = locked;
   const note = document.getElementById('wishLockedNote');
   const ids = [
     'wishCameraInput',
@@ -345,6 +360,19 @@ musicToggle?.addEventListener('click', () => {
   }
 });
 
+// Pause when the guest switches apps or tabs; resume when they return.
+let resumeMusic = false;
+document.addEventListener('visibilitychange', () => {
+  if (!weddingAudio) return;
+  if (document.hidden) {
+    resumeMusic = !weddingAudio.paused;
+    pauseMusic();
+  } else if (resumeMusic) {
+    resumeMusic = false;
+    tryPlayMusic();
+  }
+});
+
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -373,7 +401,7 @@ async function resizeImageFile(file, maxMb) {
 
   let w = img.naturalWidth;
   let h = img.naturalHeight;
-  const maxEdge = 1600;
+  const maxEdge = 2560;
   if (w > maxEdge || h > maxEdge) {
     if (w > h) {
       h = Math.round((h * maxEdge) / w);
@@ -507,7 +535,7 @@ function initWishCanvas() {
 }
 
 async function fileToBase64Payload(file) {
-  const resized = await resizeImageFile(file, window.MAX_UPLOAD_MB || 10);
+  const resized = await resizeImageFile(file, window.MAX_UPLOAD_MB || 5);
   const dataUrl = await readFileAsDataUrl(resized);
   return { base64: dataUrlToBase64(dataUrl), mime: 'image/jpeg' };
 }
@@ -532,23 +560,37 @@ function bindRsvpForm() {
     const code = getInviteCode();
     const data = new FormData(rsvpForm);
     const attendance = data.get('attendance');
-    const result = await apiPostJson({
-      action: 'rsvp',
-      inviteCode: code,
-      attendance,
-      guestCount: rsvpGuestCountForSubmit(attendance),
-      message: data.get('message') || '',
-    });
+    if (!attendance) {
+      rsvpStatus.textContent = 'Please choose whether you can join us.';
+      return;
+    }
 
     submitRsvp.disabled = true;
     submitRsvp.textContent = 'Sending…';
+    rsvpStatus.textContent = '';
+
+    let result;
+    try {
+      result = await apiPostJson({
+        action: 'rsvp',
+        inviteCode: code,
+        attendance,
+        guestCount: rsvpGuestCountForSubmit(attendance),
+        message: data.get('message') || '',
+      });
+    } catch {
+      result = { ok: false, error: 'network' };
+    }
 
     if (result.ok) {
       rsvpStatus.textContent = 'Thank you! Your RSVP has been saved.';
-      guestState.rsvpStatus = data.get('attendance') === ATTEND_ACCEPT ? 'Accepted' : 'Declined';
+      guestState.rsvpStatus = attendance === ATTEND_ACCEPT ? 'Accepted' : 'Declined';
+      showCurrentRsvp(guestState.rsvpStatus);
     } else if (result.error === 'rsvp_locked') {
       rsvpStatus.textContent = `RSVPs closed on ${RSVP_DEADLINE}.`;
       setRsvpLocked(true);
+    } else if (result.error === 'network') {
+      rsvpStatus.textContent = 'We couldn’t reach the server. Please check your connection and try again.';
     } else {
       rsvpStatus.textContent = 'We could not save your RSVP. Please try again.';
     }
@@ -559,7 +601,7 @@ function bindRsvpForm() {
 }
 
 function bindWishPhoto() {
-  const maxMb = window.MAX_UPLOAD_MB || 10;
+  const maxMb = window.MAX_UPLOAD_MB || 5;
   const preview = document.getElementById('wishPhotoPreview');
   const thumb = document.getElementById('wishPhotoThumb');
   const status = document.getElementById('wishPhotoStatus');
@@ -567,10 +609,6 @@ function bindWishPhoto() {
 
   async function onPick(file) {
     if (!file) return;
-    if (file.size > maxMb * 1024 * 1024) {
-      status.textContent = `Please choose a photo under ${maxMb} MB.`;
-      return;
-    }
     try {
       wishPhotoBlob = await resizeImageFile(file, maxMb);
       thumb.src = URL.createObjectURL(wishPhotoBlob);

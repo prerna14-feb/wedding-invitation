@@ -37,7 +37,7 @@ Guest accounts, public gallery, chat, payments/UPI, `GiftRequired` on site, in-s
 | Party size | **Not on the guest UI.** You set **GuestNumber** per row in the sheet (1–6); accept RSVP uses that value for **RSVPGuestCount**. |
 | RSVP deadline | **14 Jan 2027** (IST); cutoff date = **last open day** (lock starts next calendar day). |
 | Wish uploads | Until **15 Feb 2027** (IST). |
-| Uploads | 1 photo + 1 note per code; client ≤10 MB; server rejects decode **> 8 MB**. |
+| Uploads | 1 photo + 1 note per code; client shrinks photos over 5 MB; server rejects decode **> 8 MB**. |
 | API POST | JSON body with `action`; client uses **`Content-Type: text/plain;charset=utf-8`** (not `application/json` preflight). |
 | Cutoff cells (Sheet) | **Plain text** `YYYY-MM-DD` — formatted date cells break locks. |
 
