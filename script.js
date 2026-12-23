@@ -52,6 +52,25 @@ function applySiteConfig(config) {
   renderEvents(config);
 }
 
+const EVENT_ICONS = {
+  date: '<svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  venue: '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
+};
+
+function eventDetailLine(className, iconKey, text) {
+  const row = document.createElement('p');
+  row.className = className;
+  const icon = document.createElement('span');
+  icon.className = 'event-detail-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = EVENT_ICONS[iconKey];
+  const label = document.createElement('span');
+  label.className = 'event-detail-text';
+  label.textContent = text;
+  row.append(icon, label);
+  return row;
+}
+
 /** Titles and dates come from config.json; venues come from the API after a valid code. */
 function renderEvents(config, venues = {}) {
   const list = document.getElementById('eventsList');
@@ -71,18 +90,12 @@ function renderEvents(config, venues = {}) {
       card.appendChild(title);
 
       if (ev.date) {
-        const dateEl = document.createElement('p');
-        dateEl.className = 'event-date';
-        dateEl.textContent = ev.date;
-        card.appendChild(dateEl);
+        card.appendChild(eventDetailLine('event-date', 'date', ev.date));
       }
 
       const place = venues[id] || {};
       if (place.venue) {
-        const venueEl = document.createElement('p');
-        venueEl.className = 'event-venue';
-        venueEl.textContent = place.venue;
-        card.appendChild(venueEl);
+        card.appendChild(eventDetailLine('event-venue', 'venue', place.venue.trim()));
       }
 
       const mapUrl = (place.mapUrl || '').trim();
