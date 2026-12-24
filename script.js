@@ -447,7 +447,7 @@ function makePetals() {
 
 const blessing = document.getElementById('blessing');
 const ENVELOPE_MS = 900;
-const BLESSING_MS = 6000;
+const BLESSING_MS = 5500;
 const BLESSING_FADE_MS = 900;
 let revealTimer = null;
 
