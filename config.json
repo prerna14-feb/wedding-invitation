@@ -5,16 +5,20 @@
     "mother": "Pushpa Jaiswal"
   },
   "groom": {
-    "name": "Shivam Kumar",
-    "father": "Binay Kr Mishra",
+    "name": "Shivam Mishra",
+    "father": "Binay Mishra",
     "mother": "Mina Mishra"
   },
   "event_2": {
-    "title": "Shaadi",
-    "date": "14 February 2027"
+    "title": "Wedding Ceremony",
+    "date": "14 February 2027",
+    "time": "6:00 PM",
+    "startsAt": "2027-02-14T18:00:00+05:30"
+  },
+  "contact": {
+    "phone": "+919108521865"
   },
   "gallery": [
-    "asset/gallery/back_ground_image.jpeg",
-    "asset/gallery/note_backgroud.jpg"
+    "asset/gallery/back_ground_image.jpeg"
   ]
 }

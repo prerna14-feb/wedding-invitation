@@ -51,24 +51,22 @@ function applySiteConfig(config) {
   applyCoupleDetails(config);
   renderGallery(config.gallery);
   renderEvents(config);
+  startCountdown(config);
+  renderContact(config.contact);
 }
 
 function setPersonDetails(prefix, person) {
   if (!person) return;
 
   const name = document.getElementById(`${prefix}Name`);
-  const father = document.getElementById(`${prefix}Father`);
-  const mother = document.getElementById(`${prefix}Mother`);
-  const fatherName = person.fatherName || person.father;
-  const motherName = person.motherName || person.mother;
+  const parents = document.getElementById(`${prefix}Parents`);
+  const parentNames = [person.fatherName || person.father, person.motherName || person.mother]
+    .filter(Boolean)
+    .join(' & ');
+  const relation = prefix === 'bride' ? 'Daughter of' : 'Son of';
 
   if (name && person.name) name.textContent = person.name;
-  if (father) {
-    father.textContent = fatherName ? `Father: ${fatherName}` : '';
-  }
-  if (mother) {
-    mother.textContent = motherName ? `Mother: ${motherName}` : '';
-  }
+  if (parents) parents.textContent = parentNames ? `${relation}\n${parentNames}` : '';
 }
 
 function applyCoupleDetails(config) {
@@ -78,6 +76,7 @@ function applyCoupleDetails(config) {
 
 const EVENT_ICONS = {
   date: '<svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  time: '<svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>',
   venue: '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>',
 };
 
@@ -116,6 +115,9 @@ function renderEvents(config, venues = {}) {
       if (ev.date) {
         card.appendChild(eventDetailLine('event-date', 'date', ev.date));
       }
+      if (ev.time) {
+        card.appendChild(eventDetailLine('event-date', 'time', ev.time));
+      }
 
       const place = venues[id] || {};
       if (place.venue) {
@@ -133,9 +135,78 @@ function renderEvents(config, venues = {}) {
         card.appendChild(link);
       }
 
+      if (ev.startsAt) {
+        const link = document.createElement('a');
+        link.className = 'event-map-link';
+        link.href = calendarUrl(ev, place.venue);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Add to calendar';
+        card.appendChild(link);
+      }
+
       list.appendChild(card);
     });
   }
+}
+
+/** Apple devices open the .ics file in Calendar; everyone else gets Google Calendar. */
+function calendarUrl(ev, venue) {
+  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return 'asset/wedding.ics';
+  const start = Date.parse(ev.startsAt);
+  const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: 'Prerna & Shivam — Wedding',
+    dates: `${stamp(start)}/${stamp(start + 5 * 3600 * 1000)}`,
+    location: (venue || '').trim(),
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
+/** Shown only for a complete phone number; 10 digits are treated as Indian (+91). */
+function renderContact(contact) {
+  const box = document.getElementById('contact');
+  let digits = String(contact?.phone || '').replace(/\D/g, '');
+  if (digits.length === 10) digits = `91${digits}`;
+  if (!box || digits.length < 11 || digits.length > 15) return;
+  document.getElementById('contactCall').href = `tel:+${digits}`;
+  document.getElementById('contactWhatsApp').href = `https://wa.me/${digits}`;
+  box.hidden = false;
+}
+
+let countdownTimer = null;
+
+/** Counts down to event_2.startsAt, which includes the India offset (+05:30). */
+function startCountdown(config) {
+  const box = document.getElementById('countdown');
+  const start = Date.parse(config.event_2?.startsAt || '');
+  if (!box || Number.isNaN(start)) return;
+
+  const tick = () => {
+    const left = Math.floor((start - Date.now()) / 1000);
+    const started = left <= 0;
+    document.getElementById('countdownGrid').hidden = started;
+    box.hidden = left < -86400; // hide a day after the start
+    if (started) {
+      document.getElementById('countdownTitle').textContent = 'The celebration has begun!';
+      if (box.hidden) clearInterval(countdownTimer);
+      return;
+    }
+    const values = {
+      countDays: Math.floor(left / 86400),
+      countHours: Math.floor(left / 3600) % 24,
+      countMinutes: Math.floor(left / 60) % 60,
+      countSeconds: left % 60,
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      document.getElementById(id).textContent = String(value).padStart(2, '0');
+    });
+  };
+
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(tick, 1000);
+  tick();
 }
 
 /** Photos come from the "gallery" list in config.json. */
@@ -362,7 +433,7 @@ async function loadInvite() {
     inviteStatus = 'ready';
     if (openWhenReady) openInvitation();
   } catch {
-    showInviteError('We couldn’t load your invitation. Please try again on better network or contact the couple.');
+    showInviteError('We couldn’t load your invitation. Please try again on a better network or contact the couple.');
   }
 }
 
@@ -401,6 +472,28 @@ function makePetals() {
   }
 }
 
+const blessing = document.getElementById('blessing');
+const ENVELOPE_MS = 900;
+const BLESSING_MS = 6000;
+const BLESSING_FADE_MS = 900;
+let revealTimer = null;
+
+/** Wraps each mantra word so they can appear one after another. */
+function setupBlessing() {
+  let index = 0;
+  document.querySelectorAll('#blessingMantra p').forEach((line) => {
+    const words = line.textContent.trim().split(' ').map((word) => {
+      const span = document.createElement('span');
+      span.textContent = word;
+      span.style.setProperty('--i', index++);
+      return span;
+    });
+    line.replaceChildren(...words.flatMap((span, i) => (i ? [' ', span] : [span])));
+  });
+  document.fonts?.load('24px "Tiro Devanagari Sanskrit"', 'श्री').catch(() => {});
+  blessing?.addEventListener('click', showInvitation);
+}
+
 function openInvitation() {
   if (opened || inviteStatus === 'blocked') return;
   if (inviteStatus === 'loading') {
@@ -409,21 +502,36 @@ function openInvitation() {
     return;
   }
   opened = true;
-  document.body.classList.add('revealed');
+  document.body.classList.add('opening');
   scene.classList.add('open');
   hint.textContent = 'A little something, just for you…';
   tryPlayMusic();
-  window.setTimeout(() => {
-    invitation.classList.add('show');
-    makePetals();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, 1050);
+  revealTimer = window.setTimeout(showBlessing, ENVELOPE_MS);
+}
+
+function showBlessing() {
+  document.body.classList.add('revealed');
+  blessing.classList.remove('leaving');
+  blessing.hidden = false;
+  revealTimer = window.setTimeout(showInvitation, BLESSING_MS);
+}
+
+function showInvitation() {
+  if (invitation.classList.contains('show')) return;
+  window.clearTimeout(revealTimer);
+  window.scrollTo(0, 0);
+  invitation.classList.add('show');
+  makePetals();
+  blessing.classList.add('leaving');
+  revealTimer = window.setTimeout(() => { blessing.hidden = true; }, BLESSING_FADE_MS);
 }
 
 function resetInvitation() {
+  window.clearTimeout(revealTimer);
+  blessing.hidden = true;
   opened = false;
   pauseMusic();
-  document.body.classList.remove('revealed');
+  document.body.classList.remove('revealed', 'opening');
   invitation.classList.remove('show');
   scene.classList.remove('open');
   hint.textContent = 'Tap the seal to open your invitation';
@@ -813,6 +921,7 @@ function bindWishNote() {
 
 (async function init() {
   setupMusic();
+  setupBlessing();
   await loadSiteConfig();
   loadInvite();
   bindRsvpForm();

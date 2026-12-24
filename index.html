@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#26090f">
-  <meta name="description" content="A little note from Prerna Jaiswal and Shivam Kumar. Join us on 14 February 2027.">
+  <meta name="description" content="A wedding invitation from Prerna Jaiswal and Shivam Mishra. Join us on 14 February 2027.">
   <title>Prerna & Shivam — Wedding Invitation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
   <!-- Link preview (WhatsApp etc.). No og:url: it could drop the guest's ?code= from the link. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Prerna &amp; Shivam — Wedding Invitation">
-  <meta property="og:description" content="A little love note, sealed just for you">
+  <meta property="og:description" content="A wedding invitation, sealed just for you">
   <meta property="og:image" content="https://prerna14-feb.github.io/wedding-invitation/asset/link_preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -21,22 +21,36 @@
   <meta property="og:image:alt" content="A wine-red envelope with a gold P &amp; S seal">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Raise ?v= here and on script.js whenever either file changes. -->
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <div class="ambient-glow"></div>
   <audio id="weddingAudio" loop preload="auto" aria-label="Celebration music"></audio>
   <button type="button" class="music-toggle" id="musicToggle" hidden aria-label="Toggle music">Music</button>
 
+  <section class="blessing" id="blessing" aria-label="Blessing of Lord Ganesha" hidden>
+    <p class="blessing-title" lang="sa">॥ श्री गणेशाय नमः ॥</p>
+    <div class="blessing-figure">
+      <div class="blessing-rays" aria-hidden="true"></div>
+      <img id="blessingImage" src="asset/ganesha.jpg" alt="Lord Ganesha seated on a lotus" width="800" height="800">
+    </div>
+    <div class="blessing-mantra" id="blessingMantra" lang="sa">
+      <p>वक्रतुण्ड महाकाय</p>
+      <p>सूर्यकोटि समप्रभ&nbsp;।</p>
+      <p>निर्विघ्नं कुरु मे देव</p>
+      <p>सर्वकार्येषु सर्वदा&nbsp;॥</p>
+    </div>
+  </section>
+
   <main class="stage">
     <p class="invite-error" id="inviteError" hidden role="alert"></p>
-    <div class="top-note">A little love note, sealed just for you</div>
+    <div class="top-note">A wedding invitation, sealed just for you</div>
 
     <section class="envelope-scene" id="envelopeScene" aria-label="Open the wedding invitation">
       <div class="envelope" id="envelope">
         <div class="envelope-back"></div>
         <div class="letter-peek">
-          <div class="letter-mini">Together with their families</div>
+          <div class="letter-mini">With the blessings of our elders</div>
           <div class="letter-mini-names">Prerna <span>&</span> Shivam</div>
           <div class="mini-heart">♥</div>
         </div>
@@ -54,28 +68,34 @@
       <div class="petal-field" id="petalField" aria-hidden="true"></div>
       <div class="invite-inner">
         <p class="guest-salutation" id="guestSalutation" hidden></p>
-        <div class="eyebrow">Together with their families</div>
+        <div class="eyebrow">With the blessings of our elders</div>
         <div class="names">Prerna <span>&</span> Shivam</div>
         <div class="rule"><b>✦</b></div>
-        <p class="invite-copy">request the pleasure of your company<br>as they begin their forever</p>
+        <p class="invite-copy">request the pleasure of your company<br>and your blessings<br>as they begin their forever</p>
 
         <div class="heart-frame" aria-label="A heart-shaped floral frame">
           <div class="heart-shape">
+            <svg class="heart-svg" viewBox="-87 -87 174 159.5" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="heartFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#c4213f"/>
+                  <stop offset="1" stop-color="#860a24"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 70.71 L-70.71 0 A50 50 0 0 1 0 -70.71 A50 50 0 0 1 70.71 0 Z" fill="url(#heartFill)" stroke="#e6c88f" stroke-width="1" stroke-linejoin="round"/>
+            </svg>
             <div class="heart-content">
               <div class="couple-details" id="coupleDetails">
-                <div class="couple-ornament" aria-hidden="true">❧ &nbsp; ✦ &nbsp; ❧</div>
                 <div class="couple-person couple-bride">
                   <div class="couple-role">Bride</div>
                   <div class="couple-name" id="brideName">Prerna Jaiswal</div>
-                  <div class="couple-parent" id="brideFather"></div>
-                  <div class="couple-parent" id="brideMother"></div>
+                  <div class="couple-parent" id="brideParents"></div>
                 </div>
                 <div class="couple-weds">weds</div>
                 <div class="couple-person couple-groom">
                   <div class="couple-role">Groom</div>
-                  <div class="couple-name" id="groomName">Shivam Kumar</div>
-                  <div class="couple-parent" id="groomFather"></div>
-                  <div class="couple-parent" id="groomMother"></div>
+                  <div class="couple-name" id="groomName">Shivam Mishra</div>
+                  <div class="couple-parent" id="groomParents"></div>
                 </div>
                 <div class="couple-ornament couple-ornament-bottom" aria-hidden="true">✦ &nbsp; ♥ &nbsp; ✦</div>
               </div>
@@ -83,10 +103,26 @@
           </div>
         </div>
 
+        <section class="countdown" id="countdown" role="timer" aria-live="off" aria-label="Countdown to the wedding" hidden>
+          <p class="countdown-title" id="countdownTitle">Counting down to the big day</p>
+          <div class="countdown-grid" id="countdownGrid">
+            <div><b id="countDays">0</b><span>Days</span></div>
+            <div><b id="countHours">0</b><span>Hours</span></div>
+            <div><b id="countMinutes">0</b><span>Mins</span></div>
+            <div><b id="countSeconds">0</b><span>Secs</span></div>
+          </div>
+        </section>
+
         <div class="events-list" id="eventsList" aria-label="Celebration schedule"></div>
 
-        <p class="closing">With love, we look forward to celebrating<br>this beautiful beginning with you.</p>
-        <div class="signature">Prerna & Shivam</div>
+        <section class="contact" id="contact" aria-label="Contact" hidden>
+          <p>Need directions or have a question?</p>
+          <a class="contact-btn" id="contactCall">Call us</a>
+          <a class="contact-btn" id="contactWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+        </section>
+
+        <p class="closing">Your presence and blessings<br>will make our celebration complete.</p>
+        <div class="signature">With love,<br>Prerna, Shivam &amp; families</div>
         <div class="bottom-flourish">✧ &nbsp; ✦ &nbsp; ✧</div>
 
         <section class="rsvp-section" id="rsvpSection" aria-labelledby="rsvpHeading" hidden>
@@ -113,7 +149,7 @@
             </fieldset>
 
             <label for="rsvpMessage" class="optional">A note for the couple (optional)</label>
-            <textarea id="rsvpMessage" name="message" rows="3" maxlength="500" placeholder="Dietary needs, travel plans etc"></textarea>
+            <textarea id="rsvpMessage" name="message" rows="3" maxlength="500" placeholder="Travel plans, or anything we should know"></textarea>
 
             <button class="submit-rsvp" id="submitRsvp" type="submit">Send my RSVP</button>
             <p class="rsvp-status" id="rsvpStatus" role="status" aria-live="polite"></p>
@@ -123,7 +159,7 @@
         <section class="wish-section" id="wishSection" aria-labelledby="wishHeading" hidden>
           <div class="rsvp-ornament">✦ &nbsp; ❧ &nbsp; ✦</div>
           <h2 id="wishHeading">Share a wish</h2>
-          <p class="wish-deadline" id="wishDeadlineCopy">Optional photo or note until <strong>15 February 2027</strong> — even at the celebration.</p>
+          <p class="wish-deadline" id="wishDeadlineCopy">Share a photo or a few words until <strong>15 February 2027</strong>, even from the celebration itself.</p>
           <p class="wish-locked-note" id="wishLockedNote" hidden>Thank you for the love. Wish sharing has closed.</p>
 
           <div class="wish-photo-block">
@@ -182,6 +218,6 @@
     window.WEDDING_MUSIC_URL = "asset/celebration_music.mp3";
     window.MAX_UPLOAD_MB = 5; // larger photos are shrunk to fit
   </script>
-  <script src="script.js?v=7" defer></script>
+  <script src="script.js?v=12" defer></script>
 </body>
 </html>

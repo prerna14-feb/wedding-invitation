@@ -72,7 +72,7 @@ flowchart LR
 
 ## 6. Guest journey
 
-Envelope → open (music if configured) → **Dear {name}** → schedule from `config.json` → **accept / decline** RSVP → optional wish.
+Envelope → open (music if configured) → **Ganesha blessing with mantra** (about 8 s, tap to skip) → **Dear {name}** → schedule from `config.json` → **accept / decline** RSVP → optional wish.
 
 Edge cases: no code, bad code, empty API URL or failed lookup (error shown, envelope stays sealed); locked RSVP/wish from API flags.
 
@@ -130,7 +130,7 @@ Venues and map links are **not** in this file (it is public). Set `EVENT_1_VENUE
 ```
 
 Add `event_3`, `event_4`, … the same way; they appear in numeric order.  
-The heart shows only the date, set in **`index.html`** (day/month/year).
+The heart shows the couple and parents (`bride` / `groom` in `config.json`). An event can also have `time` (shown on its card). `event_2.startsAt` (e.g. `2027-02-14T18:00:00+05:30`) drives the countdown; change it together with `date` and `time`, and update `asset/wedding.ics` (used by Apple calendars, times in UTC). `contact.phone` shows Call / WhatsApp buttons once it holds a full number.
 
 ---
 
