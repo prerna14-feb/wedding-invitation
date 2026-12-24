@@ -272,11 +272,13 @@ body.revealed .stage { padding-top:20px; }
   background:rgba(22,6,11,.75); border:1px solid rgba(225,190,125,.45); border-radius:6px;
   color:#f0dcc8; font:18px 'Cormorant Garamond',serif;
 }
-.music-toggle {
-  position:fixed; right:14px; bottom:14px; z-index:5; padding:10px 14px; border-radius:24px;
+.music-toggle, .lang-toggle {
+  position:fixed; z-index:5; padding:10px 14px; border-radius:24px;
   border:1px solid rgba(225,190,125,.55); background:rgba(49,11,20,.88); color:#e8cda8;
   font:13px 'Montserrat',sans-serif; letter-spacing:.1em; text-transform:uppercase; cursor:pointer;
 }
+.music-toggle { right:14px; bottom:14px; }
+.lang-toggle { left:14px; bottom:14px; }
 .wish-section { max-width:390px; margin:28px auto 0; padding:25px 20px 8px; border-top:1px solid #dfc3b6; color:#74424b; }
 .wish-section h2 { margin:10px 0 4px; color:#762b3c; font:italic 30px 'Cormorant Garamond',serif; }
 .wish-deadline { margin:0 0 18px; font:18px 'Cormorant Garamond',serif; color:#7a4a50; }
