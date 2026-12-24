@@ -130,7 +130,9 @@ Venues and map links are **not** in this file (it is public). Set `EVENT_1_VENUE
 ```
 
 Add `event_3`, `event_4`, … the same way; they appear in numeric order.  
-The heart shows the couple and parents (`bride` / `groom` in `config.json`). An event can also have `time` (shown on its card). `event_2.startsAt` (e.g. `2027-02-14T18:00:00+05:30`) drives the countdown; change it together with `date` and `time`, and update `asset/wedding.ics` (used by Apple calendars, times in UTC). `contact.phone` shows Call / WhatsApp buttons once it holds a full number.
+The heart shows the couple and parents (`bride` / `groom` in `config.json`). An event can also have `time` (shown on its card). `event_2.startsAt` (e.g. `2027-02-14T18:00:00+05:30`) drives the countdown; change it together with `date` and `time`. `contact.phone` shows Call / WhatsApp buttons once it holds a full number.
+
+**English / Hindi:** English by default; the button at the top switches, and `?lang=hi` opens in Hindi. Page text for both languages is in `i18n.js`. Hindi names and event details are the `…Hi` keys in `config.json` (`nameHi`, `fatherHi`, `titleHi`, `dateHi`, `timeHi`, …). Guest names and venues come from the Sheet as typed. The link preview is English only. RSVP values sent to the Sheet stay in English.
 
 ---
 
@@ -141,6 +143,7 @@ The heart shows the couple and parents (`bride` / `groom` in `config.json`). An 
 | `config.json` | Ceremony schedule and gallery photos |
 | `index.html` | Markup + `GAS_WEB_APP_URL`, assets |
 | `script.js` | Loads `config.json`, API, envelope |
+| `i18n.js` | English and Hindi page text |
 | `google-apps-script.gs` | Paste into Google Code.gs |
 | `asset/gallery/` | Gallery photos (each one also listed in `config.json`) |
 | `asset/gallery/note_backgroud.jpg` | Also the faded wish card background |

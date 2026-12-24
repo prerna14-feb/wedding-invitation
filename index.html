@@ -9,7 +9,7 @@
   <title>Prerna & Shivam — Wedding Invitation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Tiro+Devanagari+Sanskrit&family=Tiro+Devanagari+Hindi:ital@0;1&family=Amita:wght@400;700&display=swap" rel="stylesheet">
   <!-- Link preview (WhatsApp etc.). No og:url: it could drop the guest's ?code= from the link. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Prerna &amp; Shivam — Wedding Invitation">
@@ -21,12 +21,13 @@
   <meta property="og:image:alt" content="A wine-red envelope with a gold P &amp; S seal">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Raise ?v= here and on script.js whenever either file changes. -->
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <div class="ambient-glow"></div>
   <audio id="weddingAudio" loop preload="auto" aria-label="Celebration music"></audio>
-  <button type="button" class="music-toggle" id="musicToggle" hidden aria-label="Toggle music">Music</button>
+  <button type="button" class="music-toggle" id="musicToggle" hidden aria-label="Toggle music" data-i18n="music">Music</button>
+  <button type="button" class="lang-toggle" id="langToggle" lang="hi">हिंदी</button>
 
   <section class="blessing" id="blessing" aria-label="Blessing of Lord Ganesha" hidden>
     <p class="blessing-title" lang="sa">॥ श्री गणेशाय नमः ॥</p>
@@ -44,14 +45,14 @@
 
   <main class="stage">
     <p class="invite-error" id="inviteError" hidden role="alert"></p>
-    <div class="top-note">A wedding invitation, sealed just for you</div>
+    <div class="top-note" data-i18n="topNote">A wedding invitation, sealed just for you</div>
 
     <section class="envelope-scene" id="envelopeScene" aria-label="Open the wedding invitation">
       <div class="envelope" id="envelope">
         <div class="envelope-back"></div>
         <div class="letter-peek">
-          <div class="letter-mini">With the blessings of our elders</div>
-          <div class="letter-mini-names">Prerna <span>&</span> Shivam</div>
+          <div class="letter-mini" data-i18n="blessings">With the blessings of our elders</div>
+          <div class="letter-mini-names" data-i18n-html="coupleHtml">Prerna <span>&</span> Shivam</div>
           <div class="mini-heart">♥</div>
         </div>
         <div class="envelope-left"></div>
@@ -62,16 +63,16 @@
       </div>
     </section>
 
-    <p class="tap-hint" id="tapHint">Tap the seal to open your invitation</p>
+    <p class="tap-hint" id="tapHint" data-i18n="hintTap">Tap the seal to open your invitation</p>
 
     <section class="invitation" id="invitation" aria-live="polite">
       <div class="petal-field" id="petalField" aria-hidden="true"></div>
       <div class="invite-inner">
         <p class="guest-salutation" id="guestSalutation" hidden></p>
-        <div class="eyebrow">With the blessings of our elders</div>
-        <div class="names">Prerna <span>&</span> Shivam</div>
+        <div class="eyebrow" data-i18n="blessings">With the blessings of our elders</div>
+        <div class="names" data-i18n-html="coupleHtml">Prerna <span>&</span> Shivam</div>
         <div class="rule"><b>✦</b></div>
-        <p class="invite-copy">request the pleasure of your company<br>and your blessings<br>as they begin their forever</p>
+        <p class="invite-copy" data-i18n-html="inviteCopyHtml">request the pleasure of your company<br>and your blessings<br>as they begin their forever</p>
 
         <div class="heart-frame" aria-label="A heart-shaped floral frame">
           <div class="heart-shape">
@@ -87,49 +88,49 @@
             <div class="heart-content">
               <div class="couple-details" id="coupleDetails">
                 <div class="couple-person couple-bride">
-                  <div class="couple-role">Bride</div>
+                  <div class="couple-role" data-i18n="bride">Bride</div>
                   <div class="couple-name" id="brideName">Prerna Jaiswal</div>
                   <div class="couple-parent" id="brideParents"></div>
                 </div>
-                <div class="couple-weds">weds</div>
+                <div class="couple-weds" data-i18n="weds">weds</div>
                 <div class="couple-person couple-groom">
-                  <div class="couple-role">Groom</div>
+                  <div class="couple-role" data-i18n="groom">Groom</div>
                   <div class="couple-name" id="groomName">Shivam Mishra</div>
                   <div class="couple-parent" id="groomParents"></div>
                 </div>
-                <div class="couple-ornament couple-ornament-bottom" aria-hidden="true">✦ &nbsp; ♥ &nbsp; ✦</div>
+                <div class="couple-ornament couple-ornament-bottom" aria-hidden="true">✦ &nbsp; >✦ &nbsp; ✦</div>
               </div>
             </div>
           </div>
         </div>
 
         <section class="countdown" id="countdown" role="timer" aria-live="off" aria-label="Countdown to the wedding" hidden>
-          <p class="countdown-title" id="countdownTitle">Counting down to the big day</p>
+          <p class="countdown-title" id="countdownTitle" data-i18n="countdownTitle">Counting down to the big day</p>
           <div class="countdown-grid" id="countdownGrid">
-            <div><b id="countDays">0</b><span>Days</span></div>
-            <div><b id="countHours">0</b><span>Hours</span></div>
-            <div><b id="countMinutes">0</b><span>Mins</span></div>
-            <div><b id="countSeconds">0</b><span>Secs</span></div>
+            <div><b id="countDays">0</b><span data-i18n="days">Days</span></div>
+            <div><b id="countHours">0</b><span data-i18n="hours">Hours</span></div>
+            <div><b id="countMinutes">0</b><span data-i18n="minutes">Mins</span></div>
+            <div><b id="countSeconds">0</b><span data-i18n="seconds">Secs</span></div>
           </div>
         </section>
 
         <div class="events-list" id="eventsList" aria-label="Celebration schedule"></div>
 
         <section class="contact" id="contact" aria-label="Contact" hidden>
-          <p>Need directions or have a question?</p>
-          <a class="contact-btn" id="contactCall">Call us</a>
-          <a class="contact-btn" id="contactWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+          <p data-i18n="contactPrompt">Need directions or have a question?</p>
+          <a class="contact-btn" id="contactCall" data-i18n="callUs">Call us</a>
+          <a class="contact-btn" id="contactWhatsApp" target="_blank" rel="noopener noreferrer" data-i18n="whatsappUs">WhatsApp us</a>
         </section>
 
-        <p class="closing">Your presence and blessings<br>will make our celebration complete.</p>
-        <div class="signature">With love,<br>Prerna, Shivam &amp; families</div>
+        <p class="closing" data-i18n-html="closingHtml">Your presence and blessings<br>will make our celebration complete.</p>
+        <div class="signature" data-i18n-html="signatureHtml">With love,<br>Prerna, Shivam &amp; Families</div>
         <div class="bottom-flourish">✧ &nbsp; ✦ &nbsp; ✧</div>
 
         <section class="rsvp-section" id="rsvpSection" aria-labelledby="rsvpHeading" hidden>
           <div class="rsvp-ornament">✦ &nbsp; ❧ &nbsp; ✦</div>
-          <h2 id="rsvpHeading">Kindly respond</h2>
-          <p class="rsvp-deadline" id="rsvpDeadlineCopy">Please RSVP by <strong>14 January 2027</strong>.</p>
-          <p class="rsvp-locked-note" id="rsvpLockedNote" hidden>RSVPs closed on 14 January 2027.</p>
+          <h2 id="rsvpHeading" data-i18n="kindlyRespond">Kindly respond</h2>
+          <p class="rsvp-deadline" id="rsvpDeadlineCopy" data-i18n-html="rsvpByHtml">Please RSVP by <strong>14 January 2027</strong>.</p>
+          <p class="rsvp-locked-note" id="rsvpLockedNote" hidden data-i18n="rsvpClosed">RSVPs closed on 14 January 2027.</p>
 
           <p class="rsvp-current" id="rsvpCurrent" hidden></p>
 
@@ -137,80 +138,80 @@
             <input type="hidden" name="inviteCode" id="inviteCode" value="">
 
             <fieldset>
-              <legend>Will you join us?</legend>
+              <legend data-i18n="willYouJoin">Will you join us?</legend>
               <label class="choice">
                 <input type="radio" name="attendance" value="Joyfully accepting" required>
-                Joyfully accepting
+                <span data-i18n="accept">Joyfully accepting</span>
               </label>
               <label class="choice">
                 <input type="radio" name="attendance" value="Regretfully declining">
-                Regretfully declining
+                <span data-i18n="decline">Regretfully declining</span>
               </label>
             </fieldset>
 
-            <label for="rsvpMessage" class="optional">A note for the couple (optional)</label>
-            <textarea id="rsvpMessage" name="message" rows="3" maxlength="500" placeholder="Travel plans, or anything we should know"></textarea>
+            <label for="rsvpMessage" class="optional" data-i18n="noteLabel">A note for the couple (optional)</label>
+            <textarea id="rsvpMessage" name="message" rows="3" maxlength="500" placeholder="Travel plans, or anything we should know" data-i18n-placeholder="notePlaceholder"></textarea>
 
-            <button class="submit-rsvp" id="submitRsvp" type="submit">Send my RSVP</button>
+            <button class="submit-rsvp" id="submitRsvp" type="submit" data-i18n="sendRsvp">Send my RSVP</button>
             <p class="rsvp-status" id="rsvpStatus" role="status" aria-live="polite"></p>
           </form>
         </section>
 
         <section class="wish-section" id="wishSection" aria-labelledby="wishHeading" hidden>
           <div class="rsvp-ornament">✦ &nbsp; ❧ &nbsp; ✦</div>
-          <h2 id="wishHeading">Share a wish</h2>
-          <p class="wish-deadline" id="wishDeadlineCopy">Share a photo or a few words until <strong>15 February 2027</strong>, even from the celebration itself.</p>
-          <p class="wish-locked-note" id="wishLockedNote" hidden>Thank you for the love. Wish sharing has closed.</p>
+          <h2 id="wishHeading" data-i18n="shareWish">Share a wish</h2>
+          <p class="wish-deadline" id="wishDeadlineCopy" data-i18n-html="wishByHtml">Share a photo or a few words until <strong>15 February 2027</strong>, even from the celebration itself.</p>
+          <p class="wish-locked-note" id="wishLockedNote" hidden data-i18n="wishClosedNote">Thank you for the love. Wish sharing has closed.</p>
 
           <div class="wish-photo-block">
-            <p class="wish-label">Photo</p>
+            <p class="wish-label" data-i18n="photo">Photo</p>
             <p class="wish-photo-count" id="wishPhotoCount" hidden></p>
             <p class="wish-photo-max" id="wishPhotoMaxNote" hidden></p>
             <div class="wish-photo-actions">
               <label class="wish-btn">
-                Take photo
+                <span data-i18n="takePhoto">Take photo</span>
                 <input type="file" id="wishCameraInput" accept="image/*" capture="environment" hidden>
               </label>
               <label class="wish-btn wish-btn-secondary">
-                Choose from gallery
+                <span data-i18n="chooseGallery">Choose from gallery</span>
                 <input type="file" id="wishGalleryInput" accept="image/*" hidden>
               </label>
             </div>
             <div class="wish-photo-preview" id="wishPhotoPreview" hidden>
-              <img id="wishPhotoThumb" alt="Your selected photo">
-              <button type="button" class="wish-clear" id="clearWishPhoto">Remove</button>
+              <img id="wishPhotoThumb" alt="Your selected photo" data-i18n-alt="selectedPhoto">
+              <button type="button" class="wish-clear" id="clearWishPhoto" data-i18n="remove">Remove</button>
             </div>
-            <button type="button" class="submit-rsvp wish-submit" id="submitWishPhoto">Send photo</button>
+            <button type="button" class="submit-rsvp wish-submit" id="submitWishPhoto" data-i18n="sendPhoto">Send photo</button>
             <p class="rsvp-status" id="wishPhotoStatus" role="status" aria-live="polite"></p>
           </div>
 
           <div class="wish-note-block">
-            <p class="wish-label">Written wish</p>
-            <label for="wishNoteText" class="sr-only">Your wish</label>
-            <textarea id="wishNoteText" rows="4" maxlength="280" placeholder="A few heartfelt lines for Prerna &amp; Shivam"></textarea>
+            <p class="wish-label" data-i18n="writtenWish">Written wish</p>
+            <label for="wishNoteText" class="sr-only" data-i18n="yourWish">Your wish</label>
+            <textarea id="wishNoteText" rows="4" maxlength="280" placeholder="A few heartfelt lines for Prerna &amp; Shivam" data-i18n-placeholder="wishPlaceholder"></textarea>
             <div class="wish-card-preview" id="wishCardPreview" aria-hidden="true">
               <canvas id="wishCanvas" width="1080" height="1080"></canvas>
             </div>
-            <button type="button" class="submit-rsvp wish-submit" id="submitWishNote">Send wish card</button>
+            <button type="button" class="submit-rsvp wish-submit" id="submitWishNote" data-i18n="sendCard">Send wish card</button>
             <p class="rsvp-status" id="wishNoteStatus" role="status" aria-live="polite"></p>
           </div>
         </section>
 
         <section class="gallery-section" id="gallerySection" aria-labelledby="galleryHeading" hidden>
-          <h2 id="galleryHeading">Our moments</h2>
+          <h2 id="galleryHeading" data-i18n="ourMoments">Our moments</h2>
           <div class="gallery-track" id="galleryTrack" tabindex="0" role="region" aria-label="Photo gallery, scroll sideways"></div>
           <div class="gallery-nav" id="galleryNav">
-            <button type="button" id="galleryPrev" aria-label="Previous photo">&#8249;</button>
-            <span>Swipe for more</span>
-            <button type="button" id="galleryNext" aria-label="Next photo">&#8250;</button>
+            <button type="button" id="galleryPrev" aria-label="Previous photo" data-i18n-aria-label="previousPhoto">&#8249;</button>
+            <span data-i18n="swipe">Swipe for more</span>
+            <button type="button" id="galleryNext" aria-label="Next photo" data-i18n-aria-label="nextPhoto">&#8250;</button>
           </div>
         </section>
 
-        <button class="replay" id="replayButton" type="button">Replay the reveal</button>
+        <button class="replay" id="replayButton" type="button" data-i18n="replay">Replay the reveal</button>
       </div>
     </section>
 
-    <footer class="footer-note" id="footerNote">MADE WITH LOVE</footer>
+    <footer class="footer-note" id="footerNote" data-i18n="madeWithLove">MADE WITH LOVE</footer>
   </main>
   <script>
     window.GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzEKmkRGYO2ACkGfI-Gzirr_i18-D6T1w3Pj6SjBuG2LL1biKxGbjxmIqqXa3A7USWX/exec";
@@ -218,6 +219,7 @@
     window.WEDDING_MUSIC_URL = "asset/celebration_music.mp3";
     window.MAX_UPLOAD_MB = 5; // larger photos are shrunk to fit
   </script>
-  <script src="script.js?v=12" defer></script>
+  <script src="i18n.js?v=15" defer></script>
+  <script src="script.js?v=13" defer></script>
 </body>
 </html>

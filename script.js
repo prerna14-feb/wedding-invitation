@@ -27,8 +27,6 @@ function photoLimit() {
   return Number.isInteger(n) && n >= 1 ? n : DEFAULT_PHOTO_LIMIT;
 }
 
-const RSVP_DEADLINE = '14 January 2027';
-
 async function loadSiteConfig() {
   try {
     const res = await fetch('config.json', { cache: 'no-cache' });
@@ -60,12 +58,13 @@ function setPersonDetails(prefix, person) {
 
   const name = document.getElementById(`${prefix}Name`);
   const parents = document.getElementById(`${prefix}Parents`);
-  const parentNames = [person.fatherName || person.father, person.motherName || person.mother]
-    .filter(Boolean)
-    .join(' & ');
-  const relation = prefix === 'bride' ? 'Daughter of' : 'Son of';
+  const parentNames = [
+    localized(person, 'fatherName') || localized(person, 'father'),
+    localized(person, 'motherName') || localized(person, 'mother'),
+  ].filter(Boolean).join(t('and'));
+  const relation = t(prefix === 'bride' ? 'daughterOf' : 'sonOf');
 
-  if (name && person.name) name.textContent = person.name;
+  if (name && person.name) name.textContent = localized(person, 'name');
   if (parents) parents.textContent = parentNames ? `${relation}\n${parentNames}` : '';
 }
 
@@ -109,14 +108,14 @@ function renderEvents(config, venues = {}) {
 
       const title = document.createElement('h3');
       title.className = 'event-title';
-      title.textContent = ev.title || id;
+      title.textContent = localized(ev, 'title') || id;
       card.appendChild(title);
 
       if (ev.date) {
-        card.appendChild(eventDetailLine('event-date', 'date', ev.date));
+        card.appendChild(eventDetailLine('event-date', 'date', localized(ev, 'date')));
       }
       if (ev.time) {
-        card.appendChild(eventDetailLine('event-date', 'time', ev.time));
+        card.appendChild(eventDetailLine('event-date', 'time', localized(ev, 'time')));
       }
 
       const place = venues[id] || {};
@@ -131,37 +130,13 @@ function renderEvents(config, venues = {}) {
         link.href = mapUrl;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = 'Open in Google Maps';
-        card.appendChild(link);
-      }
-
-      if (ev.startsAt) {
-        const link = document.createElement('a');
-        link.className = 'event-map-link';
-        link.href = calendarUrl(ev, place.venue);
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'Add to calendar';
+        say(link, 'openMap');
         card.appendChild(link);
       }
 
       list.appendChild(card);
     });
   }
-}
-
-/** Apple devices open the .ics file in Calendar; everyone else gets Google Calendar. */
-function calendarUrl(ev, venue) {
-  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return 'asset/wedding.ics';
-  const start = Date.parse(ev.startsAt);
-  const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: 'Prerna & Shivam — Wedding',
-    dates: `${stamp(start)}/${stamp(start + 5 * 3600 * 1000)}`,
-    location: (venue || '').trim(),
-  });
-  return `https://calendar.google.com/calendar/render?${params}`;
 }
 
 /** Shown only for a complete phone number; 10 digits are treated as Indian (+91). */
@@ -189,7 +164,7 @@ function startCountdown(config) {
     document.getElementById('countdownGrid').hidden = started;
     box.hidden = left < -86400; // hide a day after the start
     if (started) {
-      document.getElementById('countdownTitle').textContent = 'The celebration has begun!';
+      say(document.getElementById('countdownTitle'), 'started');
       if (box.hidden) clearInterval(countdownTimer);
       return;
     }
@@ -219,7 +194,9 @@ function renderGallery(photos) {
     const img = document.createElement('img');
     img.loading = 'lazy';
     img.src = src;
-    img.alt = `Prerna and Shivam, photo ${i + 1} of ${photos.length}`;
+    img.dataset.i18nAlt = 'photoAlt';
+    img.i18nVars = { n: i + 1, total: photos.length };
+    img.alt = t('photoAlt', img.i18nVars);
     img.draggable = false;
     return img;
   }));
@@ -269,26 +246,23 @@ async function apiPostJson(payload) {
 }
 
 /** Shows why the invitation can't be opened and keeps the envelope sealed. */
-function showInviteError(message) {
+function showInviteError(messageKey) {
   inviteStatus = 'blocked';
   openWhenReady = false;
   scene?.setAttribute('aria-disabled', 'true');
-  if (hint) hint.textContent = 'This invitation opens with your personal link';
+  say(hint, 'hintNeedsLink');
   if (!inviteError) return;
   inviteError.hidden = false;
-  inviteError.textContent = message;
+  say(inviteError, messageKey);
 }
 
 /** Reminds the guest what they have already answered. */
 function showCurrentRsvp(status) {
   const el = document.getElementById('rsvpCurrent');
   if (!el) return;
-  const messages = {
-    Accepted: 'You’ve accepted — we can’t wait to see you!',
-    Declined: 'You’ve let us know you can’t make it. We’ll miss you!',
-  };
-  el.textContent = messages[status] || '';
-  el.hidden = !messages[status];
+  const key = { Accepted: 'accepted', Declined: 'declined' }[status];
+  say(el, key);
+  el.hidden = !key;
 }
 
 function prefillRsvp(data) {
@@ -347,12 +321,11 @@ function updateWishPhotoLimitUI() {
 
   if (countEl) {
     countEl.hidden = wishLocked;
-    countEl.textContent = count
-      ? `${count} of ${limit} photo${count === 1 ? '' : 's'} sent`
-      : `You can send up to ${limit} photos.`;
+    const sentKey = count === 1 ? 'photoSentCountOne' : 'photoSentCount';
+    say(countEl, count ? sentKey : 'photoUpTo', { count, limit });
   }
   if (maxNote) {
-    maxNote.textContent = `You’ve reached the maximum of ${limit} photos. Thank you!`;
+    say(maxNote, 'photoMaxThanks', { limit });
     maxNote.toggleAttribute('hidden', !atMax);
   }
 
@@ -366,7 +339,7 @@ function updateWishPhotoLimitUI() {
   });
   if (submit) {
     submit.disabled = blockPhoto;
-    submit.textContent = atMax ? 'Photo limit reached' : 'Send photo';
+    say(submit, atMax ? 'photoLimitReached' : 'sendPhoto');
   }
 }
 
@@ -397,19 +370,19 @@ async function loadInvite() {
   if (codeInput) codeInput.value = code;
 
   if (!code) {
-    showInviteError('This invitation needs your personal link. Please use the URL shared with you, or contact Prerna & Shivam.');
+    showInviteError('errorNoCode');
     return;
   }
 
   if (!apiBase()) {
-    showInviteError('The invitation isn’t ready yet. Please check back soon.');
+    showInviteError('errorNotReady');
     return;
   }
 
   try {
     const data = await apiGetInvite(code);
     if (!data.ok) {
-      showInviteError('This link doesn’t look right. Please ask Prerna & Shivam for your personal invitation.');
+      showInviteError('errorBadCode');
       return;
     }
     guestState = {
@@ -420,7 +393,7 @@ async function loadInvite() {
     };
     if (guestSalutation) {
       guestSalutation.hidden = false;
-      guestSalutation.textContent = `Dear ${data.guestName},`;
+      say(guestSalutation, 'dear', { name: data.guestName });
     }
     renderEvents(window.SITE_CONFIG || {}, data.venues);
     prefillRsvp(data);
@@ -433,7 +406,7 @@ async function loadInvite() {
     inviteStatus = 'ready';
     if (openWhenReady) openInvitation();
   } catch {
-    showInviteError('We couldn’t load your invitation. Please try again on a better network or contact the couple.');
+    showInviteError('errorNetwork');
   }
 }
 
@@ -448,9 +421,9 @@ function tryPlayMusic() {
   musicToggle?.removeAttribute('hidden');
   weddingAudio.volume = 0.45;
   weddingAudio.play().then(() => {
-    if (musicToggle) musicToggle.textContent = 'Music on';
+    say(musicToggle, 'musicOn');
   }).catch(() => {
-    if (musicToggle) musicToggle.textContent = 'Tap for music';
+    say(musicToggle, 'musicTap');
   });
 }
 
@@ -498,13 +471,13 @@ function openInvitation() {
   if (opened || inviteStatus === 'blocked') return;
   if (inviteStatus === 'loading') {
     openWhenReady = true;
-    hint.textContent = 'Opening your invitation…';
+    say(hint, 'hintOpening');
     return;
   }
   opened = true;
   document.body.classList.add('opening');
   scene.classList.add('open');
-  hint.textContent = 'A little something, just for you…';
+  say(hint, 'hintJustForYou');
   tryPlayMusic();
   revealTimer = window.setTimeout(showBlessing, ENVELOPE_MS);
 }
@@ -534,7 +507,7 @@ function resetInvitation() {
   document.body.classList.remove('revealed', 'opening');
   invitation.classList.remove('show');
   scene.classList.remove('open');
-  hint.textContent = 'Tap the seal to open your invitation';
+  say(hint, 'hintTap');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -544,18 +517,28 @@ scene?.addEventListener('keydown', (event) => {
 });
 scene?.setAttribute('role', 'button');
 scene?.setAttribute('tabindex', '0');
-scene?.setAttribute('aria-label', 'Open invitation');
+if (scene) scene.dataset.i18nAriaLabel = 'openInvitation';
 
 replay?.addEventListener('click', resetInvitation);
+
+function changeLanguage() {
+  setCurrentLanguage(currentLanguage === 'hi' ? 'en' : 'hi');
+  applyTranslations();
+  const config = window.SITE_CONFIG || {};
+  applyCoupleDetails(config);
+  renderEvents(config, guestState?.venues);
+  drawWishCardWithBackground();
+}
+document.getElementById('langToggle')?.addEventListener('click', changeLanguage);
 
 musicToggle?.addEventListener('click', () => {
   if (!weddingAudio?.src) return;
   if (weddingAudio.paused) {
     weddingAudio.play();
-    musicToggle.textContent = 'Music on';
+    say(musicToggle, 'musicOn');
   } else {
     weddingAudio.pause();
-    musicToggle.textContent = 'Music off';
+    say(musicToggle, 'musicOff');
   }
 });
 
@@ -663,7 +646,7 @@ function drawWishCard() {
   const maxWidth = w - 180;
   const maxHeight = h - 240;
   const signature = guestState?.guestName ? `- ${guestState.guestName}` : '';
-  const font = (size) => `600 ${size}px "Cormorant Garamond", Georgia, serif`;
+  const font = (size) => `600 ${size}px "Cormorant Garamond", "Tiro Devanagari Hindi", Georgia, serif`;
 
   // Use the largest text size that fits the card.
   let size = 72;
@@ -671,7 +654,7 @@ function drawWishCard() {
   do {
     size -= 2;
     ctx.font = font(size);
-    lines = wrapCanvasLines(ctx, text || 'Your wish…', maxWidth);
+    lines = wrapCanvasLines(ctx, text || t('cardEmpty'), maxWidth);
   } while ((lines.length + 1.5) * size * 1.2 > maxHeight && size > 20);
 
   const lineHeight = size * 1.2;
@@ -691,6 +674,9 @@ async function drawWishCardWithBackground() {
   } catch {
     /* plain card if the picture can't load */
   }
+  // The canvas can't use the Hindi font until it has downloaded.
+  const sample = `${document.getElementById('wishNoteText')?.value || ''}${guestState?.guestName || ''}${t('cardEmpty')}`;
+  await document.fonts?.load('40px "Tiro Devanagari Hindi"', sample).catch(() => {});
   drawWishCard();
 }
 
@@ -760,13 +746,13 @@ function bindRsvpForm() {
     const data = new FormData(rsvpForm);
     const attendance = data.get('attendance');
     if (!attendance) {
-      rsvpStatus.textContent = 'Please choose whether you can join us.';
+      say(rsvpStatus, 'chooseAttendance');
       return;
     }
 
     submitRsvp.disabled = true;
-    submitRsvp.textContent = 'Sending…';
-    rsvpStatus.textContent = '';
+    say(submitRsvp, 'sending');
+    say(rsvpStatus);
 
     let result;
     try {
@@ -782,20 +768,20 @@ function bindRsvpForm() {
     }
 
     if (result.ok) {
-      rsvpStatus.textContent = 'Thank you! Your RSVP has been saved.';
+      say(rsvpStatus, 'rsvpSaved');
       guestState.rsvpStatus = attendance === ATTEND_ACCEPT ? 'Accepted' : 'Declined';
       showCurrentRsvp(guestState.rsvpStatus);
     } else if (result.error === 'rsvp_locked') {
-      rsvpStatus.textContent = `RSVPs closed on ${RSVP_DEADLINE}.`;
+      say(rsvpStatus, 'rsvpClosed');
       setRsvpLocked(true);
     } else if (result.error === 'network') {
-      rsvpStatus.textContent = 'We couldn’t reach the server. Please check your connection and try again.';
+      say(rsvpStatus, 'noServer');
     } else {
-      rsvpStatus.textContent = 'We could not save your RSVP. Please try again.';
+      say(rsvpStatus, 'rsvpFailed');
     }
 
     submitRsvp.disabled = guestState?.rsvpLocked;
-    submitRsvp.textContent = 'Send my RSVP';
+    say(submitRsvp, 'sendRsvp');
   });
 }
 
@@ -813,9 +799,9 @@ function bindWishPhoto() {
       wishPhotoBlob = await resizeImageFile(file, maxMb);
       thumb.src = URL.createObjectURL(wishPhotoBlob);
       preview.hidden = false;
-      status.textContent = '';
+      say(status);
     } catch {
-      status.textContent = 'Could not read that photo. Try another image.';
+      say(status, 'photoUnreadable');
     }
   }
 
@@ -831,16 +817,16 @@ function bindWishPhoto() {
   submit?.addEventListener('click', async () => {
     if (guestState?.wishLocked) return;
     if ((guestState?.photoCount ?? 0) >= photoLimit()) {
-      status.textContent = `You’ve reached the maximum of ${photoLimit()} photos.`;
+      say(status, 'photoMax', { limit: photoLimit() });
       updateWishPhotoLimitUI();
       return;
     }
     if (!wishPhotoBlob) {
-      status.textContent = 'Choose or take a photo first.';
+      say(status, 'photoFirst');
       return;
     }
     submit.disabled = true;
-    status.textContent = 'Uploading…';
+    say(status, 'uploading');
     try {
       const { base64, mime } = await fileToBase64Payload(wishPhotoBlob);
       const result = await apiPostJson({
@@ -858,22 +844,22 @@ function bindWishPhoto() {
         preview.hidden = true;
         thumb.removeAttribute('src');
         if (Number.isInteger(result.photoLimit)) guestState.photoLimit = result.photoLimit;
-        status.textContent = `Photo sent — ${guestState.photoCount} of ${photoLimit()}. Thank you!`;
+        say(status, 'photoSent', { count: guestState.photoCount, limit: photoLimit() });
         updateWishPhotoLimitUI();
       } else if (result.error === 'photo_limit') {
-        status.textContent = `You’ve reached the maximum of ${photoLimit()} photos.`;
+        say(status, 'photoMax', { limit: photoLimit() });
         if (Number.isInteger(result.photoCount)) guestState.photoCount = result.photoCount;
         if (Number.isInteger(result.photoLimit)) guestState.photoLimit = result.photoLimit;
         updateWishPhotoLimitUI();
       } else if (result.error === 'wish_locked') {
-        status.textContent = 'Wish sharing has closed.';
+        say(status, 'wishClosed');
         setWishLocked(true);
       } else {
-        status.textContent = 'Upload failed. Please try again.';
+        say(status, 'uploadFailed');
         updateWishPhotoLimitUI();
       }
     } catch {
-      status.textContent = 'Upload failed. Please try again.';
+      say(status, 'uploadFailed');
       updateWishPhotoLimitUI();
     }
   });
@@ -888,11 +874,11 @@ function bindWishNote() {
     if (guestState?.wishLocked) return;
     const text = textarea?.value?.trim();
     if (!text) {
-      status.textContent = 'Write a short wish first.';
+      say(status, 'wishFirst');
       return;
     }
     submit.disabled = true;
-    status.textContent = 'Sending…';
+    say(status, 'sending');
     await drawWishCardWithBackground();
     try {
       const canvas = document.getElementById('wishCanvas');
@@ -904,16 +890,16 @@ function bindWishNote() {
         mimeType: mime,
       });
       if (result.ok) {
-        status.textContent = 'Your wish card was sent — thank you!';
+        say(status, 'cardSent');
         guestState.noteImageUploaded = true;
       } else if (result.error === 'wish_locked') {
-        status.textContent = 'Wish sharing has closed.';
+        say(status, 'wishClosed');
         setWishLocked(true);
       } else {
-        status.textContent = 'Could not send. Please try again.';
+        say(status, 'sendFailed');
       }
     } catch {
-      status.textContent = 'Could not send. Please try again.';
+      say(status, 'sendFailed');
     }
     submit.disabled = guestState?.wishLocked;
   });
@@ -922,6 +908,7 @@ function bindWishNote() {
 (async function init() {
   setupMusic();
   setupBlessing();
+  applyTranslations();
   await loadSiteConfig();
   loadInvite();
   bindRsvpForm();

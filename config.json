@@ -1,19 +1,28 @@
 {
   "bride": {
     "name": "Prerna Jaiswal",
-    "father": "Shankar Jaiswal",
-    "mother": "Pushpa Jaiswal"
+    "father": "Mr. Shankar Jaiswal",
+    "mother": "Late Mrs. Pushpa Jaiswal",
+    "nameHi": "प्रेरणा जायसवाल",
+    "fatherHi": "श्री शंकर जायसवाल",
+    "motherHi": "स्व. पुष्पा जायसवाल"
   },
   "groom": {
     "name": "Shivam Mishra",
-    "father": "Binay Mishra",
-    "mother": "Mina Mishra"
+    "father": "Mr. Binay Mishra",
+    "mother": "Mrs. Mina Mishra",
+    "nameHi": "शिवम मिश्रा",
+    "fatherHi": "श्री बिनय मिश्रा",
+    "motherHi": "श्रीमती मीना मिश्रा"
   },
   "event_2": {
     "title": "Wedding Ceremony",
     "date": "14 February 2027",
     "time": "6:00 PM",
-    "startsAt": "2027-02-14T18:00:00+05:30"
+    "startsAt": "2027-02-14T18:00:00+05:30",
+    "titleHi": "शुभ विवाह",
+    "dateHi": "14 फ़रवरी 2027",
+    "timeHi": "शाम 6:00 बजे"
   },
   "contact": {
     "phone": "+919108521865"
