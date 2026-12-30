@@ -100,6 +100,10 @@ body.revealed .ambient-glow { opacity: 0.55; }
   overflow: hidden; margin: 0 auto 20px; animation: paperRise 1.1s both;
 }
 .invitation.show { display: block; }
+.invitation::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .08;
+  background: url("asset/watermark.png") center / min(78%, 370px) auto no-repeat;
+}
 @keyframes paperRise { from { opacity:0; transform:translateY(35px) scale(.96); } to { opacity:1; transform:none; } }
 .invite-inner { position:relative; z-index:2; text-align:center; padding:42px 24px 28px; }
 .eyebrow { font: 15px 'Cormorant Garamond',serif; letter-spacing:.17em; color:#8d5960; }
