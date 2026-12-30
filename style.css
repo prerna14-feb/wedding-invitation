@@ -61,7 +61,7 @@ body.revealed .ambient-glow { opacity: 0.55; }
 .envelope-flap { position:absolute; inset:0; clip-path:polygon(0 0,100% 0,50% 57%); transform-origin:top; background:linear-gradient(160deg,#7a293b,#3d0c19 80%); border-top:1px solid rgba(232,198,137,.7); transition:transform .9s cubic-bezier(.2,.7,.15,1),opacity .7s .3s; backface-visibility:hidden; z-index:5; }
 .seal {
   position: absolute; z-index: 7; top: 43%; left: 50%; transform: translate(-50%, -50%);
-  width: min(252vw, 452px); display: grid; place-items: center; pointer-events: none;
+  width: min(60vw, 220px); max-width: 100%; display: grid; place-items: center; pointer-events: none;
   background: none; border: none; box-shadow: none;
   transition: opacity 0.35s, transform 0.5s, filter 0.35s;
   animation: sealGlow 2.2s ease-in-out infinite;

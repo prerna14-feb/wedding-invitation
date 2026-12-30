@@ -155,11 +155,14 @@ function applyWishSectionVisibility(data) {
   const section = wishSection;
   const photoBlock = document.getElementById('wishPhotoBlock');
   const noteBlock = document.getElementById('wishNoteBlock');
+  const gallerySection = document.getElementById('gallerySection');
+  const galleryTrack = document.getElementById('galleryTrack');
   const allowPhoto = data.photoUploadAllowed !== false;
   const allowWish = data.wishCardAllowed !== false;
 
   if (photoBlock) photoBlock.hidden = !allowPhoto;
   if (noteBlock) noteBlock.hidden = !allowWish;
+  if (gallerySection) gallerySection.hidden = !allowPhoto || !galleryTrack?.childElementCount;
 
   if (!section) return;
   if (!allowPhoto && !allowWish) {
