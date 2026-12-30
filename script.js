@@ -493,7 +493,7 @@ function makePetals() {
 
 const blessing = document.getElementById('blessing');
 const ENVELOPE_MS = 900;
-const BLESSING_MS = 5500;
+const BLESSING_MS = 3500;
 const BLESSING_FADE_MS = 900;
 let revealTimer = null;
 
@@ -566,6 +566,15 @@ scene?.setAttribute('tabindex', '0');
 if (scene) scene.dataset.i18nAriaLabel = 'openInvitation';
 
 replay?.addEventListener('click', resetInvitation);
+
+document.getElementById('respondNow')?.addEventListener('click', () => {
+  const rsvp = document.getElementById('rsvpSection');
+  if (!rsvp || rsvp.hidden) return;
+  rsvp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => {
+    rsvp.querySelector('input[name="attendance"]')?.focus({ preventScroll: true });
+  }, 450);
+});
 
 function changeLanguage() {
   setCurrentLanguage(currentLanguage === 'hi' ? 'en' : 'hi');
