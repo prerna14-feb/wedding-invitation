@@ -15,7 +15,7 @@ Everything after §3 is architecture, sheet/API detail, and how to edit the site
 | Personal invitation | One URL per guest: `?code=PS-xxxx` only. **Name** loads from the **sheet** after lookup — not from the URL. |
 | RSVP | **Accept or decline only** on the site — no guest-count control. **GuestNumber** on the sheet is set by you; on accept the script saves that as **RSVPGuestCount**. |
 | Events | Mehendi/Haldi, Shaadi, etc. — titles and dates in **`config.json`**; venues and map links in the Sheet **Config** tab, sent only for a valid code. |
-| Atmosphere | Swipeable photo gallery (`gallery` in `config.json`); music on seal open when **`asset/celebration_music.mp3`** is present and `WEDDING_MUSIC_URL` is set in `index.html`. |
+| Atmosphere | Swipeable photo gallery (`gallery` in `config.json`); music on seal open from **`bride.musicUrl` / `groom.musicUrl`** in `config.json` (by invite `guestSide`), with `WEDDING_MUSIC_URL` in `index.html` as fallback. |
 | Wishes | Photo + note card image → Drive. |
 | Privacy | No guest login; couple admin = Sheet + Drive. |
 
@@ -31,8 +31,8 @@ Guest accounts, public gallery, chat, payments/UPI, `GiftRequired` on site, in-s
 
 | Topic | Decision |
 |-------|----------|
-| Links | Opaque `?code=PS-` + 8 chars; unguessable in production. |
-| GiftRequired | Sheet only; filter `GiftRequired = Yes` and `RSVP = Accepted` (exact `Yes`). |
+| Links | `PJ-` (bride) / `SM-` (groom) + 8 chars; legacy `PS-` still valid if kept in sheet. |
+| GuestSide | Column E: `Bride` or `Groom` (was GiftRequired). |
 | RSVP vs wish | Separate; wish optional without RSVP. |
 | Party size | **Not on the guest UI.** You set **GuestNumber** per row in the sheet (1–6); accept RSVP uses that value for **RSVPGuestCount**. |
 | RSVP deadline | **14 Jan 2027** (IST); cutoff date = **last open day** (lock starts next calendar day). |
@@ -45,9 +45,9 @@ Guest-facing RSVP **deadline text** is in **`index.html`** (display only). Sheet
 
 ---
 
-## 4. Return gifts (sheet)
+## 4. Admin columns (sheet only)
 
-Filter `GiftRequired = Yes` AND `RSVP = Accepted`; use `RSVPGuestCount`. Decline stores count `1`.
+**Remark** (C) never sent to the website. **GuestNumber** (D) used on RSVP accept only on the server. **AllowPhoto** / **AllowWish** (N/O): empty = Yes; `No` hides that UI (Option A).
 
 ---
 
@@ -89,7 +89,7 @@ Edge cases: no code, bad code, empty API URL or failed lookup (error shown, enve
 | `upload_photo` | POST | base64 image |
 | `upload_note_image` | POST | base64 card |
 
-Invite JSON: `venues`, `guestName`, `guestNumber`, `rsvpStatus`, `rsvpGuestCount`, `rsvpNote`, `rsvpLocked`, `wishLocked`, `photoCount`, `photoLimit`, `photoUploaded`, `noteImageUploaded`. Never `giftRequired`.
+Invite JSON: `guestName`, `guestSide`, `contactPhone`, `photoUploadAllowed`, `wishCardAllowed`, `venues`, `rsvpStatus`, `rsvpNote`, `rsvpLocked`, `wishLocked`, `photoCount`, `photoLimit`, `photoUploaded`, `noteImageUploaded`. Never Remark, GuestNumber, or CustomLink.
 
 Attendance POST values: **`Joyfully accepting`** / **`Regretfully declining`**. Guest list stores **Accepted** / **Declined**; **RSVPs** audit tab stores the long phrases.
 
@@ -97,11 +97,11 @@ Attendance POST values: **`Joyfully accepting`** / **`Regretfully declining`**. 
 
 ## 8. Sheet tabs
 
-**Guest list** columns A–L (positional — do not insert columns): InviteCode … DriveFolderId.
+**Guest list:** see [SHEET_SETUP.md](SHEET_SETUP.md) — columns A–O; run **Upgrade guest list layout** once.
 
-**Config:** `SITE_BASE_URL`, `RSVP_EDIT_CUTOFF`, `WISH_UPLOAD_CUTOFF`, `TIMEZONE`, `WISHES_DRIVE_FOLDER`, `GUEST_PHOTO_LIMIT`.
+**Config:** above plus `CONTACT_PHONE_BRIDE`, `CONTACT_PHONE_GROOM`.
 
-Menu: **Setup sheet headers**, **Generate invite codes (empty rows)**, **Generate custom links**.
+Menu: **Setup**, **Upgrade guest list layout**, **Generate codes — Bride/Groom**, **Generate custom links**.
 
 ---
 
@@ -147,7 +147,7 @@ The heart shows the couple and parents (`bride` / `groom` in `config.json`). An 
 | `google-apps-script.gs` | Paste into Google Code.gs |
 | `asset/gallery/` | Gallery photos (each one also listed in `config.json`) |
 | `asset/gallery/note_backgroud.jpg` | Also the faded wish card background |
-| `asset/celebration_music.mp3` | Optional; loop on envelope open (set `WEDDING_MUSIC_URL` in `index.html`) |
+| `asset/*.mp3` | Optional; paths in `config.json` `bride.musicUrl` / `groom.musicUrl` |
 
 ---
 

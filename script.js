@@ -50,7 +50,6 @@ function applySiteConfig(config) {
   renderGallery(config.gallery);
   renderEvents(config);
   startCountdown(config);
-  renderContact(config.contact);
 }
 
 function setPersonDetails(prefix, person) {
@@ -139,15 +138,40 @@ function renderEvents(config, venues = {}) {
   }
 }
 
-/** Shown only for a complete phone number; 10 digits are treated as Indian (+91). */
-function renderContact(contact) {
+/** Shown only after a valid invite loads; phone comes from the sheet Config tab by GuestSide. */
+function renderContactPhone(phone) {
   const box = document.getElementById('contact');
-  let digits = String(contact?.phone || '').replace(/\D/g, '');
+  if (box) box.hidden = true;
+  let digits = String(phone || '').replace(/\D/g, '');
   if (digits.length === 10) digits = `91${digits}`;
   if (!box || digits.length < 11 || digits.length > 15) return;
   document.getElementById('contactCall').href = `tel:+${digits}`;
   document.getElementById('contactWhatsApp').href = `https://wa.me/${digits}`;
   box.hidden = false;
+}
+
+/** Option A: hide blocks the guest is not allowed to use. */
+function applyWishSectionVisibility(data) {
+  const section = wishSection;
+  const photoBlock = document.getElementById('wishPhotoBlock');
+  const noteBlock = document.getElementById('wishNoteBlock');
+  const allowPhoto = data.photoUploadAllowed !== false;
+  const allowWish = data.wishCardAllowed !== false;
+
+  if (photoBlock) photoBlock.hidden = !allowPhoto;
+  if (noteBlock) noteBlock.hidden = !allowWish;
+
+  if (!section) return;
+  if (!allowPhoto && !allowWish) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  if (allowWish) initWishCanvas();
+  else {
+    document.getElementById('wishNoteText')?.removeEventListener('input', drawWishCard);
+  }
+  updateWishPhotoLimitUI();
 }
 
 let countdownTimer = null;
@@ -276,11 +300,9 @@ function prefillRsvp(data) {
   if (msg && data.rsvpNote) msg.value = data.rsvpNote;
 }
 
-/** Headcount is set on the sheet (GuestNumber); guests only accept or decline. */
+/** Headcount is read from the sheet on the server; this value is not used for accept. */
 function rsvpGuestCountForSubmit(attendance) {
-  if (attendance === ATTEND_DECLINE) return 1;
-  const n = Number(guestState?.guestNumber);
-  return Number.isInteger(n) && n >= 1 ? n : 1;
+  return attendance === ATTEND_DECLINE ? 1 : 1;
 }
 
 function setRsvpLocked(locked) {
@@ -309,6 +331,9 @@ function photoCountFromInvite(data) {
 
 /** Disables photo picks at 10/10 or when wishes are locked; note card is separate. */
 function updateWishPhotoLimitUI() {
+  const photoBlock = document.getElementById('wishPhotoBlock');
+  if (photoBlock?.hidden || guestState?.photoUploadAllowed === false) return;
+
   const count = guestState?.photoCount ?? 0;
   const wishLocked = !!guestState?.wishLocked;
   const limit = photoLimit();
@@ -347,13 +372,14 @@ function setWishLocked(locked) {
   if (guestState) guestState.wishLocked = locked;
   const note = document.getElementById('wishLockedNote');
   const noteIds = ['submitWishNote', 'wishNoteText'];
+  const allowWish = guestState?.wishCardAllowed !== false;
   if (locked) {
     note?.removeAttribute('hidden');
     noteIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.disabled = true;
     });
-  } else {
+  } else if (allowWish) {
     note?.setAttribute('hidden', '');
     noteIds.forEach((id) => {
       const el = document.getElementById(id);
@@ -396,13 +422,14 @@ async function loadInvite() {
       say(guestSalutation, 'dear', { name: data.guestName });
     }
     renderEvents(window.SITE_CONFIG || {}, data.venues);
+    renderContactPhone(data.contactPhone);
+    applyMusicUrl(musicUrlForGuestSide(data.guestSide));
+    if (opened) tryPlayMusic();
     prefillRsvp(data);
     setRsvpLocked(data.rsvpLocked);
     setWishLocked(data.wishLocked);
-    updateWishPhotoLimitUI();
     rsvpSection?.removeAttribute('hidden');
-    wishSection?.removeAttribute('hidden');
-    initWishCanvas();
+    applyWishSectionVisibility(data);
     inviteStatus = 'ready';
     if (openWhenReady) openInvitation();
   } catch {
@@ -410,10 +437,26 @@ async function loadInvite() {
   }
 }
 
-function setupMusic() {
-  const src = (window.WEDDING_MUSIC_URL || '').trim();
-  if (!src || !weddingAudio) return;
+function musicUrlForGuestSide(guestSide) {
+  const cfg = window.SITE_CONFIG || {};
+  const side = String(guestSide || '').toLowerCase();
+  const block = side === 'bride' ? cfg.bride : side === 'groom' ? cfg.groom : null;
+  return (block && block.musicUrl) || window.WEDDING_MUSIC_URL || '';
+}
+
+function applyMusicUrl(url) {
+  if (!weddingAudio) return;
+  const src = String(url || '').trim();
+  if (!src) {
+    weddingAudio.removeAttribute('src');
+    return;
+  }
+  if (weddingAudio.src && weddingAudio.src.endsWith(src)) return;
   weddingAudio.src = src;
+}
+
+function setupMusic() {
+  applyMusicUrl(window.WEDDING_MUSIC_URL);
 }
 
 function tryPlayMusic() {
@@ -621,7 +664,7 @@ function loadWishBackground() {
       wishBgPromise = null; // allow a retry
       reject(new Error('wish_background'));
     };
-    img.src = window.WISH_CARD_BG || 'asset/gallery/note_backgroud.jpg';
+    img.src = window.WISH_CARD_BG || 'asset/note_backgroud.png';
   });
   return wishBgPromise;
 }
@@ -704,9 +747,12 @@ function wrapCanvasLines(ctx, text, maxWidth) {
   return lines;
 }
 
+let wishCanvasInitialized = false;
+
 function initWishCanvas() {
   const textarea = document.getElementById('wishNoteText');
-  if (!textarea) return;
+  if (!textarea || wishCanvasInitialized) return;
+  wishCanvasInitialized = true;
   textarea.addEventListener('input', drawWishCard);
   drawWishCard();
 
@@ -794,6 +840,7 @@ function bindWishPhoto() {
 
   async function onPick(file) {
     if (!file) return;
+    if (guestState?.photoUploadAllowed === false) return;
     if ((guestState?.photoCount ?? 0) >= photoLimit() || guestState?.wishLocked) return;
     try {
       wishPhotoBlob = await resizeImageFile(file, maxMb);
@@ -815,7 +862,7 @@ function bindWishPhoto() {
   });
 
   submit?.addEventListener('click', async () => {
-    if (guestState?.wishLocked) return;
+    if (guestState?.photoUploadAllowed === false || guestState?.wishLocked) return;
     if ((guestState?.photoCount ?? 0) >= photoLimit()) {
       say(status, 'photoMax', { limit: photoLimit() });
       updateWishPhotoLimitUI();
@@ -851,6 +898,10 @@ function bindWishPhoto() {
         if (Number.isInteger(result.photoCount)) guestState.photoCount = result.photoCount;
         if (Number.isInteger(result.photoLimit)) guestState.photoLimit = result.photoLimit;
         updateWishPhotoLimitUI();
+      } else if (result.error === 'photo_not_allowed') {
+        say(status, 'uploadFailed');
+        guestState.photoUploadAllowed = false;
+        applyWishSectionVisibility(guestState);
       } else if (result.error === 'wish_locked') {
         say(status, 'wishClosed');
         setWishLocked(true);
@@ -871,7 +922,7 @@ function bindWishNote() {
   const textarea = document.getElementById('wishNoteText');
 
   submit?.addEventListener('click', async () => {
-    if (guestState?.wishLocked) return;
+    if (guestState?.wishCardAllowed === false || guestState?.wishLocked) return;
     const text = textarea?.value?.trim();
     if (!text) {
       say(status, 'wishFirst');
@@ -892,6 +943,10 @@ function bindWishNote() {
       if (result.ok) {
         say(status, 'cardSent');
         guestState.noteImageUploaded = true;
+      } else if (result.error === 'wish_not_allowed') {
+        say(status, 'sendFailed');
+        guestState.wishCardAllowed = false;
+        applyWishSectionVisibility(guestState);
       } else if (result.error === 'wish_locked') {
         say(status, 'wishClosed');
         setWishLocked(true);
@@ -901,7 +956,7 @@ function bindWishNote() {
     } catch {
       say(status, 'sendFailed');
     }
-    submit.disabled = guestState?.wishLocked;
+    submit.disabled = guestState?.wishLocked || guestState?.wishCardAllowed === false;
   });
 }
 

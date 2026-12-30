@@ -1,5 +1,6 @@
 {
   "bride": {
+    "musicUrl": "asset/celebration_music.mp3",
     "name": "Prerna Jaiswal",
     "father": "Mr. Shankar Jaiswal",
     "mother": "Late Mrs. Pushpa Jaiswal",
@@ -8,6 +9,7 @@
     "motherHi": "स्व. पुष्पा जायसवाल"
   },
   "groom": {
+    "musicUrl": "asset/celebration_music.mp3",
     "name": "Shivam Mishra",
     "father": "Mr. Binay Mishra",
     "mother": "Mrs. Mina Mishra",
@@ -23,9 +25,6 @@
     "titleHi": "शुभ विवाह",
     "dateHi": "14 फ़रवरी 2027",
     "timeHi": "शाम 6:00 बजे"
-  },
-  "contact": {
-    "phone": "+919108521865"
   },
   "gallery": [
     "asset/gallery/back_ground_image.jpeg"

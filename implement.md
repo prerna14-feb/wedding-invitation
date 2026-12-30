@@ -8,28 +8,21 @@ Product: [design.md](design.md). Use **GitHub Codespaces** to commit and push.
 
 1. Create spreadsheet (e.g. `wedding_guests`) in the **wedding Gmail** — not a standalone script at script.google.com.
 2. **Extensions → Apps Script** → replace **Code.gs** with **`google-apps-script.gs`** only → **Save** → reload the spreadsheet.
-3. **Wedding invites → Setup sheet headers** → approve permissions. Use the **Guest list** tab (ignore empty `Sheet1` if present).
-4. **Guest list** — do **not** reorder columns A–L:
-   - Column B: guest name  
-   - Column C: `GuestNumber` (party size for that invite, **1–6** — guests do not see or change this on the site)  
-   - Column D: `GiftRequired` exactly **`Yes`** or **`No`**  
-   - Leave A (code) and E (link) empty until generated  
-   - **No test codes** like `PS-LOCAL01` in production  
-5. **Wedding invites → Generate invite codes (empty rows)** then fill guests if needed.
-6. **Config** tab — set values, then **Format → Number → Plain text** on cutoff cells and **retype** dates:
+3. **Wedding invites → Setup sheet headers** → approve permissions.
+4. Follow **[SHEET_SETUP.md](SHEET_SETUP.md)** (upgrade layout, GuestSide, phones, PJ/SM codes, AllowPhoto/AllowWish).
+5. **Config** tab — plain-text cutoffs; include `CONTACT_PHONE_BRIDE` and `CONTACT_PHONE_GROOM`:
 
    | Key | Example |
    |-----|---------|
-   | `SITE_BASE_URL` | `https://shivam0376.github.io/custom-invite/` |
-   | `RSVP_EDIT_CUTOFF` | `2027-01-14` (last day guests can RSVP) |
+   | `SITE_BASE_URL` | `https://prerna14-feb.github.io/wedding-invitation/` |
+   | `CONTACT_PHONE_BRIDE` | `+91…` |
+   | `CONTACT_PHONE_GROOM` | `+91…` |
+   | `RSVP_EDIT_CUTOFF` | `2027-01-14` |
    | `WISH_UPLOAD_CUTOFF` | `2027-02-15` |
-   | `GUEST_PHOTO_LIMIT` | `10` (max photos per guest; plain number, 1–50) |
-   | `TIMEZONE` | `Asia/Kolkata` |
-   | `WISHES_DRIVE_FOLDER` | `Wedding-Wishes` |
-   | `EVENT_2_VENUE` | Shaadi venue name (`EVENT_1_VENUE` for Mehandi & Haldi) |
-   | `EVENT_2_MAP_URL` | Google Maps link (`EVENT_1_MAP_URL` likewise) |
+   | `GUEST_PHOTO_LIMIT` | `10` |
+   | `EVENT_2_VENUE` / `EVENT_2_MAP_URL` | Wedding venue |
 
-7. **Deploy → New deployment → Web app**  
+6. **Deploy → New deployment → Web app**  
    - Execute as **Me**  
    - Who has access: **Anyone** (not “Anyone with Google account”)  
    - Copy URL ending in **`/exec`** (not `/dev` test deployments)
@@ -37,7 +30,7 @@ Product: [design.md](design.md). Use **GitHub Codespaces** to commit and push.
    Smoke: open in incognito  
    `https://script.google.com/macros/s/…/exec?action=invite&code=YOUR_CODE`
 
-8. Script updates: **Deploy → Manage deployments → pencil → Version → New version → Deploy** (same URL). A brand-new deployment creates a new URL — update `index.html` if you create one.
+7. Script updates: **Deploy → Manage deployments → pencil → Version → New version → Deploy** (same URL). A brand-new deployment creates a new URL — update `index.html` if you create one.
 
 ---
 
@@ -50,7 +43,7 @@ Product: [design.md](design.md). Use **GitHub Codespaces** to commit and push.
    window.GAS_WEB_APP_URL = "https://script.google.com/macros/s/…/exec";
    ```
 
-3. Optional music: add **`asset/celebration_music.mp3`** (or `.ogg`) and set `window.WEDDING_MUSIC_URL = "asset/celebration_music.mp3"` in `index.html`.
+3. Optional music: add MP3(s) under **`asset/`**, set **`bride.musicUrl`** and **`groom.musicUrl`** in `config.json` (same file or different tracks). Optional fallback: `window.WEDDING_MUSIC_URL` in `index.html`.
 4. Commit and push the **same branch** you use for Pages (see step 3).
 
 ---

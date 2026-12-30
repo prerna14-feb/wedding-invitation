@@ -18,10 +18,10 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A wine-red envelope with a gold P &amp; S seal">
+  <meta property="og:image:alt" content="A wine-red envelope with Prerna and Shivam's seal">
   <meta name="twitter:card" content="summary_large_image">
   <!-- Raise ?v= here and on script.js whenever either file changes. -->
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
   <div class="ambient-glow"></div>
@@ -59,7 +59,9 @@
         <div class="envelope-right"></div>
         <div class="envelope-bottom"></div>
         <div class="envelope-flap"></div>
-        <div class="seal" id="seal" aria-hidden="true"><span>P <i>&</i> S</span></div>
+        <div class="seal" id="seal" aria-hidden="true">
+          <img src="asset/prerna_shivam_seal.png" alt="" width="192" height="192" decoding="async">
+        </div>
       </div>
     </section>
 
@@ -163,7 +165,7 @@
           <p class="wish-deadline" id="wishDeadlineCopy" data-i18n-html="wishByHtml">Share a photo or a few words until <strong>15 February 2027</strong>, even from the celebration itself.</p>
           <p class="wish-locked-note" id="wishLockedNote" hidden data-i18n="wishClosedNote">Thank you for the love. Wish sharing has closed.</p>
 
-          <div class="wish-photo-block">
+          <div class="wish-photo-block" id="wishPhotoBlock">
             <p class="wish-label" data-i18n="photo">Photo</p>
             <p class="wish-photo-count" id="wishPhotoCount" hidden></p>
             <p class="wish-photo-max" id="wishPhotoMaxNote" hidden></p>
@@ -185,7 +187,7 @@
             <p class="rsvp-status" id="wishPhotoStatus" role="status" aria-live="polite"></p>
           </div>
 
-          <div class="wish-note-block">
+          <div class="wish-note-block" id="wishNoteBlock">
             <p class="wish-label" data-i18n="writtenWish">Written wish</p>
             <label for="wishNoteText" class="sr-only" data-i18n="yourWish">Your wish</label>
             <textarea id="wishNoteText" rows="4" maxlength="280" placeholder="A few heartfelt lines for Prerna &amp; Shivam" data-i18n-placeholder="wishPlaceholder"></textarea>
@@ -215,11 +217,12 @@
   </main>
   <script>
     window.GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzEKmkRGYO2ACkGfI-Gzirr_i18-D6T1w3Pj6SjBuG2LL1biKxGbjxmIqqXa3A7USWX/exec";
-    window.WISH_CARD_BG = "asset/gallery/note_backgroud.jpg";
+    window.WISH_CARD_BG = "asset/note_backgroud.png";
+    // Fallback if bride/groom musicUrl missing in config.json
     window.WEDDING_MUSIC_URL = "asset/celebration_music.mp3";
     window.MAX_UPLOAD_MB = 5; // larger photos are shrunk to fit
   </script>
-  <script src="i18n.js?v=15" defer></script>
-  <script src="script.js?v=13" defer></script>
+  <script src="i18n.js?v=17" defer></script>
+  <script src="script.js?v=21" defer></script>
 </body>
 </html>
