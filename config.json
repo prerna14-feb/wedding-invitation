@@ -1,6 +1,6 @@
 {
   "bride": {
-    "musicUrl": "asset/celebration_music.mp3",
+    "musicUrl": "asset/bride_music.mp3",
     "name": "Prerna Jaiswal",
     "father": "Mr. Shankar Jaiswal",
     "mother": "Late Mrs. Pushpa Jaiswal",
@@ -9,7 +9,7 @@
     "motherHi": "स्व. पुष्पा जायसवाल"
   },
   "groom": {
-    "musicUrl": "asset/celebration_music.mp3",
+    "musicUrl": "asset/bride_music.mp3",
     "name": "Shivam Mishra",
     "father": "Mr. Binay Mishra",
     "mother": "Mrs. Mina Mishra",
