@@ -101,8 +101,8 @@ body.revealed .ambient-glow { opacity: 0.55; }
 }
 .invitation.show { display: block; }
 .invitation::before {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .08;
-  background: url("asset/watermark.png") center / min(78%, 370px) auto no-repeat;
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .055;
+  background: url("asset/watermark.png") 0 0 / 128px 128px repeat;
 }
 @keyframes paperRise { from { opacity:0; transform:translateY(35px) scale(.96); } to { opacity:1; transform:none; } }
 .invite-inner { position:relative; z-index:2; text-align:center; padding:42px 24px 28px; }
